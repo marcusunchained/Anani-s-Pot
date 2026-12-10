@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anasi's Pot — Afrocentric Manga, Comics & Webtoons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Philosopher:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-canvas: #140C07;
+      --bg-card: #1F130C;
+      --bg-elevated: #2A1A10;
+      --terracotta: #C83E2B;
+      --baobab: #2E7D47;
+      --indigo: #283B73;
+      --ochre: #ECA76B;
+      --ochre-deep: #D98E4E;
+      --gold: #F2C97D;
+      --text-main: #FBF3E4;
+      --text-muted: #C7AD8F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-carved {
+      font-family: 'Cinzel Decorative', 'Philosopher', Georgia, serif;
+    }
+    .orisha-ribbon {
+      height: 12px;
+      background-image:
+        linear-gradient(135deg, #2E7D47 25%, transparent 25%),
+        linear-gradient(225deg, #2E7D47 25%, transparent 25%),
+        linear-gradient(45deg, #C83E2B 25%, transparent 25%),
+        linear-gradient(315deg, #C83E2B 25%, #F2C97D 25%);
+      background-position: 6px 0, 6px 0, 0 0, 0 0;
+      background-size: 12px 12px;
+      background-repeat: repeat-x;
+      border-bottom: 3px solid #283B73;
+    }
+    /* Smooth Collapsible Accordion */
+    .collapse-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .collapse-grid.open {
+      grid-template-rows: 1fr;
+    }
+    .collapse-inner {
+      overflow: hidden;
+    }
+    /* Spoiler Blur */
+    .spoiler-blur {
+      filter: blur(6px);
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .spoiler-blur.revealed {
+      filter: none;
+      user-select: text;
+    }
+    /* Reader Directional Scroll Tracks */
+    .reader-track-horizontal {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: auto;
+      height: 100%;
+      align-items: center;
+      scroll-behavior: smooth;
+    }
+    .reader-track-horizontal.snap-on {
+      scroll-snap-type: x mandatory;
+    }
+    .reader-slide {
+      flex: 0 0 100%;
+      min-width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      scroll-snap-align: center;
+    }
+    .reader-track-vertical {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #140C07; }
+    ::-webkit-scrollbar-thumb { background: #4B2E1E; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C83E2B; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Yoruba Tapestry Ribbon -->
+  <div class="orisha-ribbon"></div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#140C07]/95 border-b border-amber-900/40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="app.showHome()" class="flex items-center gap-3 text-left group">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center shadow-lg transition transform group-hover:scale-105"
+             style="background: linear-gradient(135deg, #C83E2B, #872114); border: 2px solid #F2C97D;">
+          <svg viewBox="0 0 40 40" class="w-7 h-7" aria-hidden="true">
+            <path d="M12 13 C12 10, 28 10, 28 13 L26 16 C31 19, 32 27, 27 32 C24 35, 16 35, 13 32 C8 27, 9 19, 14 16 Z" fill="#ECA76B" stroke="#180D07" stroke-width="2"/>
+            <path d="M13 22 L17 19 L20 22 L23 19 L27 22" fill="none" stroke="#283B73" stroke-width="2"/>
+            <circle cx="20" cy="7" r="2.2" fill="#F2C97D"/>
+            <circle cx="15" cy="8.5" r="1.3" fill="#F2C97D"/>
+            <circle cx="25" cy="8.5" r="1.3" fill="#F2C97D"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-carved text-xl md:text-2xl font-black tracking-wide text-[#F2C97D] block leading-none">Anasi's Pot</span>
+          <span class="text-[11px] text-[#C7AD8F]">Manga • Comics • Webtoons</span>
+        </div>
+      </button>
+
+      <!-- Search Input -->
+      <div class="flex-1 max-w-md mx-2">
+        <div class="relative">
+          <input id="searchInput" type="search" oninput="app.setSearch(this.value)"
+                 placeholder="Search stories, creators, or genres..."
+                 class="w-full bg-[#1F130C] border border-amber-900/60 focus:border-[#F2C97D] rounded-xl pl-9 pr-3 py-2 text-sm text-[#FBF3E4] placeholder-[#9C8265] outline-none" />
+          <svg class="w-4 h-4 text-amber-400/70 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right Controls: Backend Pill, Taste Quiz, Publish, Auth/Profile -->
+      <div class="flex items-center gap-2">
+        <button id="backendStatusBtn" onclick="app.openSupabaseModal()"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-800/60 bg-[#1F130C] hover:border-amber-500 flex items-center gap-1.5">
+          <span id="backendDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="backendLabel">Demo Mode (Local)</span>
+        </button>
+
+        <button onclick="app.openTasteQuiz()" title="Personalize Recommendations"
+                class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-600/60 bg-amber-950/50 text-[#F2C97D] hover:bg-amber-900/60">
+          ✦ Taste Quiz
+        </button>
+
+        <button id="publishNavBtn" onclick="app.handlePublishClick()"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-white shadow-md hover:opacity-95 transition"
+                style="background: linear-gradient(135deg, #C83E2B, #9E2B1B);">
+          + Publish
+        </button>
+
+        <!-- Auth Area -->
+        <div id="authArea" class="relative"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8"></main>
+
+  <!-- Full-Screen Multi-Mode Directional Reader Overlay -->
+  <div id="readerOverlay" class="fixed inset-0 z-50 bg-[#0D0704] hidden flex-col"></div>
+
+  <!-- Reusable Modal Backdrop -->
+  <div id="modalRoot" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STANDARDIZED 23 DEDUPLICATED GENRES + CREATOR CUSTOM GENRE REGISTRY
+    // =========================================================================
+    const BASE_GENRES = [
+      'Action',
+      'Action/Adventure',
+      'Autobiographical/Nonfiction',
+      'Comedy',
+      'Crime/Noir',
+      'Drama',
+      'Fantasy',
+      'Historical',
+      'Horror',
+      'Isekai',
+      'Mecha',
+      'Mystery',
+      'Mystery/Thriller',
+      'Psychological',
+      'Romance',
+      'Sci-Fi',
+      'Slice of Life',
+      'Sports',
+      'Superhero',
+      'Supernatural',
+      'Thriller',
+      'War',
+      'Western'
+    ];
+
+    // =========================================================================
+    // PROCEDURAL ORISHA TAPESTRY COVER & PAGE ART GENERATOR
+    // =========================================================================
+    const ArtGenerator = {
+      friezeBannerSVG() {
+        return `<svg viewBox="0 0 900 44" class="w-full h-9 block" preserveAspectRatio="none">
+          <rect width="900" height="44" fill="#32180A"/>
+          <path d="M0 7 L18 1 L36 7 L54 1 L72 7 L90 1 L108 7 L126 1 L144 7 L162 1 L180 7 L198 1 L216 7 L234 1 L252 7 L270 1 L288 7 L306 1 L324 7 L342 1 L360 7 L378 1 L396 7 L414 1 L432 7 L450 1 L468 7 L486 1 L504 7 L522 1 L540 7 L558 1 L576 7 L594 1 L612 7 L630 1 L648 7 L666 1 L684 7 L702 1 L720 7 L738 1 L756 7 L774 1 L792 7 L810 1 L828 7 L846 1 L864 7 L882 1 L900 7" fill="none" stroke="#2E7D47" stroke-width="3.5"/>
+          <rect y="11" width="900" height="22" fill="#C83E2B"/>
+          <path d="M0 22 L22 13 L45 22 L67 31 L90 22 L112 13 L135 22 L157 31 L180 22 L202 13 L225 22 L247 31 L270 22 L292 13 L315 22 L337 31 L360 22 L382 13 L405 22 L427 31 L450 22 L472 13 L495 22 L517 31 L540 22 L562 13 L585 22 L607 31 L630 22 L652 13 L675 22 L697 31 L720 22 L742 13 L765 22 L787 31 L810 22 L832 13 L855 22 L877 31 L900 22" fill="none" stroke="#F2C97D" stroke-width="2.8"/>
+          <rect y="34" width="900" height="10" fill="#283B73"/>
+        </svg>`;
+      },
+
+      formatMeta(format) {
+        if (format === 'manga') return { label: 'MANGA', dirLabel: 'RTL ←', color: '#C83E2B', defaultDir: 'rtl' };
+        if (format === 'webtoon') return { label: 'WEBTOON', dirLabel: 'Scroll ↓', color: '#2E7D47', defaultDir: 'vertical' };
+        return { label: 'COMIC', dirLabel: 'LTR →', color: '#283B73', defaultDir: 'ltr' };
+      },
+
+      escapeXml(str) {
+        return String(str || '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+      },
+
+      generateCover({ title, creator, format = 'manga', accent = '#C83E2B' }) {
+        const meta = this.formatMeta(format);
+        const safeTitle = this.escapeXml(title).toUpperCase();
+        const safeCreator = this.escapeXml(creator || 'Griot Creator').toUpperCase();
+        const line1 = safeTitle.length > 18 ? safeTitle.slice(0, 18) : safeTitle;
+        const line2 = safeTitle.length > 18 ? safeTitle.slice(18, 36) : '';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500">
+          <rect width="360" height="500" fill="#ECA76B"/>
+          <rect width="360" height="38" fill="#2E7D47"/>
+          <path d="M0 19 L18 5 L36 19 L54 33 L72 19 L90 5 L108 19 L126 33 L144 19 L162 5 L180 19 L198 33 L216 19 L234 5 L252 19 L270 33 L288 19 L306 5 L324 19 L342 33 L360 19" fill="none" stroke="#F2C97D" stroke-width="3.5"/>
+          <rect y="38" width="360" height="10" fill="#283B73"/>
+          <!-- Upper Tapestry Frieze Box -->
+          <rect x="20" y="64" width="320" height="145" rx="8" fill="#D98B4E" stroke="#2D160A" stroke-width="3"/>
+          <rect x="28" y="72" width="18" height="129" fill="#2E7D47"/>
+          <rect x="314" y="72" width="18" height="129" fill="#2E7D47"/>
+          <!-- Drummer Silhouette -->
+          <circle cx="98" cy="104" r="13" fill="#180D07"/>
+          <path d="M98 117 L89 158 L75 192 M98 117 L111 158 L123 192 M81 135 L118 140" stroke="#180D07" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="121" cy="145" rx="11" ry="15" fill="${accent}" stroke="#F2C97D" stroke-width="2"/>
+          <!-- Central Orisha Emblem -->
+          <polygon points="180,82 206,136 180,190 154,136" fill="${accent}" stroke="#180D07" stroke-width="3"/>
+          <circle cx="180" cy="136" r="11" fill="#F2C97D"/>
+          <!-- Dancer Silhouette -->
+          <circle cx="262" cy="102" r="13" fill="#180D07"/>
+          <path d="M262 115 L250 156 L236 192 M262 115 L274 156 L288 192 M240 124 L262 132 L284 114" stroke="#180D07" stroke-width="6" stroke-linecap="round"/>
+          <!-- Title & Creator -->
+          <text x="180" y="${line2 ? 258 : 272}" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="23" fill="#180D07">${line1}</text>
+          ${line2 ? `<text x="180" y="286" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="21" fill="#180D07">${line2}</text>` : ''}
+          <line x1="70" y1="306" x2="290" y2="306" stroke="#3B1E0E" stroke-width="2"/>
+          <text x="180" y="330" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" letter-spacing="2" fill="#3B1E0E">${safeCreator}</text>
+          <rect x="95" y="352" width="170" height="32" rx="16" fill="${meta.color}"/>
+          <text x="180" y="373" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="12" fill="#FFFFFF">${meta.label} • ${meta.dirLabel}</text>
+          <!-- Bottom Frieze -->
+          <rect y="452" width="360" height="10" fill="#283B73"/>
+          <rect y="462" width="360" height="38" fill="#C83E2B"/>
+          <path d="M0 481 L18 467 L36 481 L54 495 L72 481 L90 467 L108 481 L126 495 L144 481 L162 467 L180 481 L198 495 L216 481 L234 467 L252 481 L270 495 L288 481 L306 467 L324 481 L342 495 L360 481" fill="none" stroke="#F2C97D" stroke-width="3.5"/>
+        </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      },
+
+      generatePage({ seriesTitle, chapterNum, pageNum, totalPages, format = 'manga', accent = '#C83E2B', dialogue = '' }) {
+        const isWebtoon = format === 'webtoon';
+        const h = isWebtoon ? 1150 : 900;
+        const safeTitle = this.escapeXml(seriesTitle);
+        const safeLine = this.escapeXml(dialogue || `Chapter ${chapterNum} — Scene ${pageNum}`);
+        const dirHint = format === 'manga' ? '← Read Right-to-Left (Manga)' : (isWebtoon ? '↓ Scroll Top-to-Bottom (Webtoon)' : '→ Read Left-to-Right (Comic)');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${h}">
+          <rect width="640" height="${h}" fill="#F6E7CE"/>
+          <rect x="18" y="18" width="604" height="${h - 36}" fill="none" stroke="#180D07" stroke-width="5"/>
+          <!-- Panel 1 -->
+          <rect x="36" y="42" width="568" height="250" fill="#ECA76B" stroke="#180D07" stroke-width="4"/>
+          <circle cx="${140 + (pageNum * 55) % 340}" cy="160" r="65" fill="${accent}" opacity="0.88"/>
+          <polygon points="320,70 375,175 320,270 265,175" fill="#180D07"/>
+          <circle cx="320" cy="172" r="18" fill="#F2C97D"/>
+          <rect x="54" y="58" width="250" height="46" rx="10" fill="#FFFFFF" stroke="#180D07" stroke-width="3"/>
+          <text x="179" y="86" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="14" fill="#180D07">${safeTitle} • Ch.${chapterNum}</text>
+          <!-- Panel 2 & 3 -->
+          <rect x="36" y="310" width="274" height="260" fill="#283B73" stroke="#180D07" stroke-width="4"/>
+          <path d="M60 530 L170 350 L280 530 Z" fill="#F2C97D" opacity="0.85"/>
+          <rect x="328" y="310" width="276" height="260" fill="#2E7D47" stroke="#180D07" stroke-width="4"/>
+          <circle cx="466" cy="420" r="54" fill="#180D07"/>
+          <path d="M430 495 Q466 445 502 495" stroke="#F2C97D" stroke-width="7" fill="none"/>
+          <!-- Panel 4 Dialogue -->
+          <rect x="36" y="588" width="568" height="${h - 655}" fill="#1F130C" stroke="#180D07" stroke-width="4"/>
+          <ellipse cx="320" cy="${685 + (isWebtoon ? 60 : 0)}" rx="235" ry="62" fill="#FFFFFF" stroke="#180D07" stroke-width="3.5"/>
+          <text x="320" y="${690 + (isWebtoon ? 60 : 0)}" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="15" fill="#180D07">${safeLine}</text>
+          <text x="320" y="${h - 32}" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="13" fill="#3B1E0E">PAGE ${pageNum} OF ${totalPages}  •  ${this.escapeXml(dirHint)}</text>
+        </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+    };
+
+    // =========================================================================
+    // SEED DEMO DATA (NIGERIAN MYTHOLOGY & DIASPORA STORIES)
+    // =========================================================================
+    function createSeedDemoData() {
+      const demoUsers = [
+        {
+          id: 'demo-creator-chidi',
+          username: 'chidi_okafor',
+          display_name: 'Chidi Okafor',
+          role: 'creator',
+          email: 'chidi@anasispot.demo',
+          taste_preferences: { formats: ['manga', 'comic'], genres: ['Action/Adventure', 'Fantasy', 'Sci-Fi', 'Mecha'], vibe: 'mythic' }
+        },
+        {
+          id: 'demo-reader-amara',
+          username: 'amara_nwosu',
+          display_name: 'Amara Nwosu',
+          role: 'reader',
+          email: 'amara@anasispot.demo',
+          taste_preferences: { formats: ['webtoon', 'manga'], genres: ['Romance', 'Fantasy', 'Drama', 'Historical'], vibe: 'lush' }
+        }
+      ];
+
+      const makeChapters = (seriesId, seriesTitle, format, accent, chapDefs) => {
+        return chapDefs.map((cd, idx) => {
+          const cid = `${seriesId}-ch-${idx + 1}`;
+          const pages = cd.lines.map((line, pIdx) => ({
+            id: `${cid}-p-${pIdx + 1}`,
+            chapter_id: cid,
+            page_number: pIdx + 1,
+            image_url: ArtGenerator.generatePage({
+              seriesTitle,
+              chapterNum: cd.num,
+              pageNum: pIdx + 1,
+              totalPages: cd.lines.length,
+              format,
+              accent,
+              dialogue: line
+            })
+          }));
+          return {
+            id: cid,
+            series_id: seriesId,
+            chapter_number: cd.num,
+            title: cd.title,
+            is_published: true,
+            published_at: new Date(Date.now() - (chapDefs.length - idx) * 86400000 * 3).toISOString(),
+            pages
+          };
+        });
+      };
+
+      const series = [
+        {
+          id: 'ser-sango',
+          creator_id: 'demo-creator-chidi',
+          creator_name: 'Chidi Okafor',
+          title: 'Children of Sango',
+          slug: 'children-of-sango',
+          synopsis: 'When thunder splits the crimson sky above Old Oyo, twin blacksmith apprentices inherit the double-headed Oshe axe of Sango and must defend the realm against iron-eating spirits.',
+          format: 'manga',
+          reading_direction: 'rtl',
+          genres: ['Action/Adventure', 'Fantasy', 'Supernatural'],
+          is_published: true,
+          cover_url: ArtGenerator.generateCover({ title: 'Children of Sango', creator: 'Chidi Okafor', format: 'manga', accent: '#C83E2B' }),
+          chapters: makeChapters('ser-sango', 'Children of Sango', 'manga', '#C83E2B', [
+            { num: 1, title: 'Embers of Jakuta', lines: ['The thunder drums awaken over Oyo!', 'Hold the Oshe steady—lightning answers to courage.', 'Look to the western ridge! The brass masks approach!', 'By Sango’s fire, we stand unbroken!'] },
+            { num: 2, title: 'Seventh Lightning Strike', lines: ['Seven bolts struck the sacred baobab.', 'Whoever welds thunder-iron pays a memory.', 'Step aside, brother—this storm is mine to call!'] }
+          ])
+        },
+        {
+          id: 'ser-oshun',
+          creator_id: 'demo-creator-chidi',
+          creator_name: 'Yewande Adeyemi',
+          title: 'Waters of Oshun',
+          slug: 'waters-of-oshun',
+          synopsis: 'Along the golden riverbanks of Osogbo, a mortal brass-caster falls in love with an envoy of Oshun while unravelling a drought curse threatening five kingdoms.',
+          format: 'webtoon',
+          reading_direction: 'vertical',
+          genres: ['Romance', 'Fantasy', 'Drama'],
+          is_published: true,
+          cover_url: ArtGenerator.generateCover({ title: 'Waters of Oshun', creator: 'Yewande Adeyemi', format: 'webtoon', accent: '#2E7D47' }),
+          chapters: makeChapters('ser-oshun', 'Waters of Oshun', 'webtoon', '#2E7D47', [
+            { num: 1, title: 'Honey & River Gold', lines: ['Every ripple in the Osun carries a whispered vow.', 'You cast bronze like someone searching for a lost name.', 'Meet me where the peacocks cross at dusk.'] },
+            { num: 2, title: 'Mirror of Cowries', lines: ['Sixteen cowries fell face-up on the divination tray.', 'Even sweetest honey burns when promises break.'] }
+          ])
+        },
+        {
+          id: 'ser-eshu',
+          creator_id: 'demo-creator-chidi',
+          creator_name: 'Tunde Bakare',
+          title: 'Crossroads of Eshu',
+          slug: 'crossroads-of-eshu',
+          synopsis: 'In rain-slicked midnight Lagos, a sharp-tongued private investigator wearing a two-toned hat solves supernatural cold cases at the four-way junctions where mortals bargain with Eshu.',
+          format: 'comic',
+          reading_direction: 'ltr',
+          genres: ['Mystery/Thriller', 'Crime/Noir', 'Supernatural'],
+          is_published: true,
+          cover_url: ArtGenerator.generateCover({ title: 'Crossroads of Eshu', creator: 'Tunde Bakare', format: 'comic', accent: '#283B73' }),
+          chapters: makeChapters('ser-eshu', 'Crossroads of Eshu', 'comic', '#283B73', [
+            { num: 1, title: 'Red Hat, Black Hat', lines: ['Two witnesses saw red. Two swore on iron it was black.', 'Every crossroads charges a toll, detective.', 'Pick the wrong truth in Lagos and the street remembers.'] }
+          ])
+        },
+        {
+          id: 'ser-ogun',
+          creator_id: 'demo-creator-chidi',
+          creator_name: 'Chidi Okafor',
+          title: "Ogun's Iron: Eko 2199",
+          slug: 'oguns-iron-eko-2199',
+          synopsis: 'Towering orbital elevators rise over Neo-Eko as cybernetic mecha-smiths channel Ogun’s ancient forge-chants to pilot sentient emerald-alloy frames.',
+          format: 'manga',
+          reading_direction: 'rtl',
+          genres: ['Sci-Fi', 'Mecha', 'Action'],
+          is_published: true,
+          cover_url: ArtGenerator.generateCover({ title: "Ogun's Iron: Eko 2199", creator: 'Chidi Okafor', format: 'manga', accent: '#C83E2B' }),
+          chapters: makeChapters('ser-ogun', "Ogun's Iron: Eko 2199", 'manga', '#C83E2B', [
+            { num: 1, title: 'palm-Oil & Plasma', lines: ['Neural forge synced at 98%—Ogun frame online!', 'Iron remembers every hand that shaped it.', 'Launch from Third Mainland Sky-Dock!'] }
+          ])
+        },
+        {
+          id: 'ser-amadioha',
+          creator_id: 'demo-creator-chidi',
+          creator_name: 'Nnamdi Eze',
+          title: "Amadioha's Sky-Forge",
+          slug: 'amadiohas-sky-forge',
+          synopsis: 'An Igbo architecture student in Atlanta discovers a white-ram medallion pulsing with Amadioha’s solar thunder, thrusting her into a diaspora league of mythic heroes.',
+          format: 'comic',
+          reading_direction: 'ltr',
+          genres: ['Superhero', 'Action/Adventure', 'Fantasy'],
+          is_published: true,
+          cover_url: ArtGenerator.generateCover({ title: "Amadioha's Sky-Forge", creator: 'Nnamdi Eze', format: 'comic', accent: '#283B73' }),
+          chapters: makeChapters('ser-amadioha', "Amadioha's Sky-Forge", 'comic', '#283B73', [
+            { num: 1, title: 'White Ram of the Storm', lines: ['Justice speaks in thunder when whispers fail!', 'From Enugu hills to Peachtree Street, the sky answers!', 'Suit up—the eclipse rift just opened!'] }
+          ])
+        },
+        {
+          id: 'ser-ife',
+          creator_id: 'demo-creator-chidi',
+          creator_name: 'Zainab Danjuma',
+          title: 'Bronzes of Ile-Ife',
+          slug: 'bronzes-of-ile-ife',
+          synopsis: 'An intimate historical drama following master terracotta and lost-wax bronze sculptors in 14th-century Ile-Ife as rivalries, romance, and royal commissions shape timeless art.',
+          format: 'webtoon',
+          reading_direction: 'vertical',
+          genres: ['Historical', 'Drama', 'Slice of Life'],
+          is_published: true,
+          cover_url: ArtGenerator.generateCover({ title: 'Bronzes of Ile-Ife', creator: 'Zainab Danjuma', format: 'webtoon', accent: '#2E7D47' }),
+          chapters: makeChapters('ser-ife', 'Bronzes of Ile-Ife', 'webtoon', '#2E7D47', [
+            { num: 1, title: 'Beeswax & River Clay', lines: ['Touch the clay gently—it holds the breath of ancestors.', 'Before molten bronze flows, patience carves the lines.', 'The Ooni’s court arrives at sunrise to inspect our workshop.'] }
+          ])
+        }
+      ];
+
+      const ratings = [
+        { series_id: 'ser-sango', user_id: 'demo-creator-chidi', rating: 5 },
+        { series_id: 'ser-sango', user_id: 'demo-reader-amara', rating: 5 },
+        { series_id: 'ser-oshun', user_id: 'demo-reader-amara', rating: 5 },
+        { series_id: 'ser-oshun', user_id: 'demo-creator-chidi', rating: 4 },
+        { series_id: 'ser-eshu', user_id: 'demo-creator-chidi', rating: 5 },
+        { series_id: 'ser-ogun', user_id: 'demo-creator-chidi', rating: 5 },
+        { series_id: 'ser-amadioha', user_id: 'demo-reader-amara', rating: 4 },
+        { series_id: 'ser-ife', user_id: 'demo-reader-amara', rating: 5 }
+      ];
+
+      const progress = {
+        'demo-creator-chidi': {
+          'ser-sango-ch-1': { last_page_read: 3, is_completed: false, updated_at: new Date().toISOString() },
+          'ser-ogun-ch-1': { last_page_read: 2, is_completed: false, updated_at: new Date(Date.now() - 3600000).toISOString() }
+        },
+        'demo-reader-amara': {
+          'ser-oshun-ch-1': { last_page_read: 2, is_completed: false, updated_at: new Date().toISOString() },
+          'ser-ife-ch-1': { last_page_read: 3, is_completed: true, updated_at: new Date(Date.now() - 7200000).toISOString() }
+        }
+      };
+
+      const bookmarks = {
+        'demo-creator-chidi': ['ser-sango', 'ser-eshu', 'ser-ogun'],
+        'demo-reader-amara': ['ser-oshun', 'ser-ife', 'ser-sango']
+      };
+
+      const comments = [
+        {
+          id: 'cmt-1',
+          series_id: 'ser-sango',
+          chapter_id: null,
+          parent_id: null,
+          user_id: 'demo-reader-amara',
+          author_name: 'Amara Nwosu',
+          is_spoiler: false,
+          body: 'The Oyo thunder-iron lore and right-to-left manga pacing feel electric! Those tapestry covers are gorgeous.',
+          likes: ['demo-creator-chidi'],
+          created_at: new Date(Date.now() - 7200000).toISOString()
+        },
+        {
+          id: 'cmt-2',
+          series_id: 'ser-sango',
+          chapter_id: null,
+          parent_id: 'cmt-1',
+          user_id: 'demo-creator-chidi',
+          author_name: 'Chidi Okafor',
+          is_spoiler: false,
+          body: 'Ese pupo! Chapter 3 dives into Oya’s whirlwind crossing the Niger!',
+          likes: ['demo-reader-amara'],
+          created_at: new Date(Date.now() - 3600000).toISOString()
+        },
+        {
+          id: 'cmt-3',
+          series_id: 'ser-sango',
+          chapter_id: 'ser-sango-ch-1',
+          parent_id: null,
+          user_id: 'demo-reader-amara',
+          author_name: 'Amara Nwosu',
+          is_spoiler: true,
+          body: 'Wait—when the twin’s hammer cracked on Page 4, did anyone else notice Eshu’s mark in the sparks?!',
+          likes: ['demo-creator-chidi'],
+          created_at: new Date(Date.now() - 1800000).toISOString()
+        }
+      ];
+
+      return { demoUsers, series, ratings, progress, bookmarks, comments };
+    }
+
+    // =========================================================================
+    // MAIN APPLICATION CONTROLLER — ANASI'S POT
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SERIES: 'anasispot_series_v1',
+      USERS: 'anasispot_users_v1',
+      CURRENT_USER: 'anasispot_current_user_v1',
+      RATINGS: 'anasispot_ratings_v1',
+      PROGRESS: 'anasispot_progress_v1',
+      BOOKMARKS: 'anasispot_bookmarks_v1',
+      COMMENTS: 'anasispot_comments_v1',
+      CUSTOM_GENRES: 'anasispot_custom_genres_v1',
+      GUEST_TASTE: 'anasispot_guest_taste_v1',
+      COMMENT_OPEN: 'anasispot_comment_open_v1',
+      SUPA_URL: 'anasispot_supa_url',
+      SUPA_KEY: 'anasispot_supa_key'
+    };
+
+    const app = {
+      mode: 'demo', // 'demo' | 'supabase'
+      supabase: null,
+      user: null,
+      demoUsers: [],
+      seriesList: [],
+      ratings: [],
+      progressMap: {}, // chapter_id -> { last_page_read, is_completed, updated_at }
+      bookmarks: new Set(),
+      comments: [],
+      customGenres: [],
+
+      // UI State
+      view: 'home', // 'home' | 'series' | 'bookmarks' | 'studio'
+      activeSeriesId: null,
+      searchQuery: '',
+      formatFilter: 'all',
+      genreFilter: 'All',
+      profileMenuOpen: false,
+      seriesCommentsOpen: true,
+      commentSort: 'top', // 'top' | 'newest'
+      replyingToId: null,
+
+      // Taste Quiz Temp State
+      quizStep: 1,
+      quizFormats: ['manga', 'webtoon'],
+      quizGenres: ['Fantasy', 'Action/Adventure'],
+      quizVibe: 'mythic',
+
+      // Creator Studio Temp State
+      studioTab: 'new-series', // 'new-series' | 'new-chapter'
+      editingSeriesId: null,
+      selectedStudioGenres: ['Fantasy', 'Action/Adventure'],
+      pendingCoverDataUrl: null,
+      pendingCoverFile: null,
+      pendingPages: [], // [{ name, dataUrl, file }]
+
+      // Reader State
+      reader: {
+        open: false,
+        seriesId: null,
+        chapterId: null,
+        direction: 'rtl', // 'rtl' | 'ltr' | 'vertical'
+        spread: false,
+        snap: true,
+        seamless: true,
+        zoom: 100,
+        currentPage: 1,
+        commentsDrawerOpen: false
+      },
+
+      async init() {
+        this.seriesCommentsOpen = localStorage.getItem(STORAGE_KEYS.COMMENT_OPEN) !== 'false';
+        this.loadLocalCustomGenres();
+        const savedUrl = localStorage.getItem(STORAGE_KEYS.SUPA_URL);
+        const savedKey = localStorage.getItem(STORAGE_KEYS.SUPA_KEY);
+        if (savedUrl && savedKey && window.supabase) {
+          const ok = await this.connectSupabase(savedUrl, savedKey, true);
+          if (!ok) this.initDemoData();
+        } else {
+          this.initDemoData();
+        }
+        this.bindGlobalEvents();
+        this.updateNavbar();
+        this.renderMain();
+      },
+
+      getAllGenres() {
+        const merged = [...BASE_GENRES];
+        for (const g of this.customGenres) {
+          if (!merged.some(x => x.toLowerCase() === g.toLowerCase())) merged.push(g);
+        }
+        for (const s of this.seriesList) {
+          for (const g of (s.genres || [])) {
+            if (!merged.some(x => x.toLowerCase() === g.toLowerCase())) merged.push(g);
+          }
+        }
+        return merged;
+      },
+
+      loadLocalCustomGenres() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_GENRES);
+          this.customGenres = raw ? JSON.parse(raw) : [];
+        } catch {
+          this.customGenres = [];
+        }
+      },
+
+      saveLocalCustomGenres() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_GENRES, JSON.stringify(this.customGenres));
+        } catch {}
+      },
+
+      // =======================================================================
+      // DEMO MODE INITIALIZATION & PERSISTENCE
+      // =======================================================================
+      initDemoData() {
+        this.mode = 'demo';
+        this.supabase = null;
+        const seed = createSeedDemoData();
+
+        try {
+          const savedUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
+          this.demoUsers = Array.isArray(savedUsers) && savedUsers.length ? savedUsers : seed.demoUsers;
+
+          const savedSeries = JSON.parse(localStorage.getItem(STORAGE_KEYS.SERIES) || 'null');
+          this.seriesList = Array.isArray(savedSeries) && savedSeries.length ? savedSeries : seed.series;
+
+          const savedRatings = JSON.parse(localStorage.getItem(STORAGE_KEYS.RATINGS) || 'null');
+          this.ratings = Array.isArray(savedRatings) ? savedRatings : seed.ratings;
+
+          const savedComments = JSON.parse(localStorage.getItem(STORAGE_KEYS.COMMENTS) || 'null');
+          this.comments = Array.isArray(savedComments) ? savedComments : seed.comments;
+
+          const savedUserId = localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || 'demo-reader-amara';
+          this.user = this.demoUsers.find(u => u.id === savedUserId) || this.demoUsers[1] || null;
+          this.loadDemoUserCollections(seed);
+          this.persistDemoState();
+        } catch {
+          this.demoUsers = seed.demoUsers;
+          this.seriesList = seed.series;
+          this.ratings = seed.ratings;
+          this.comments = seed.comments;
+          this.user = seed.demoUsers[1];
+          this.progressMap = seed.progress['demo-reader-amara'] || {};
+          this.bookmarks = new Set(seed.bookmarks['demo-reader-amara'] || []);
+        }
+      },
+
+      loadDemoUserCollections(seedFallback = null) {
+        if (!this.user) {
+          this.progressMap = {};
+          this.bookmarks = new Set();
+          return;
+        }
+        const seed = seedFallback || createSeedDemoData();
+        try {
+          const allProg = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || 'null') || seed.progress;
+          this.progressMap = allProg[this.user.id] || {};
+          const allBm = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || 'null') || seed.bookmarks;
+          this.bookmarks = new Set(allBm[this.user.id] || []);
+        } catch {
+          this.progressMap = {};
+          this.bookmarks = new Set();
+        }
+      },
+
+      persistDemoState() {
+        if (this.mode !== 'demo') return;
+        try {
+          localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(this.demoUsers));
+          localStorage.setItem(STORAGE_KEYS.RATINGS, JSON.stringify(this.ratings));
+          localStorage.setItem(STORAGE_KEYS.COMMENTS, JSON.stringify(this.comments));
+          if (this.user) {
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, this.user.id);
+            const allProg = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}');
+            allProg[this.user.id] = this.progressMap;
+            localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(allProg));
+
+            const allBm = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || '{}');
+            allBm[this.user.id] = Array.from(this.bookmarks);
+            localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(allBm));
+          } else {
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, '');
+          }
+          localStorage.setItem(STORAGE_KEYS.SERIES, JSON.stringify(this.seriesList));
+        } catch (e) {
+          // If large uploaded images exceed localStorage quota, session state remains active in memory
+          console.warn('localStorage quota reached; keeping newly uploaded images in session memory.', e);
+        }
+      },
+
+      // =======================================================================
+      // SUPABASE LIVE CONNECTION & DATA HYDRATION
+      // =======================================================================
+      async connectSupabase(url, anonKey, silent = false) {
+        try {
+          const client = window.supabase.createClient(url.trim(), anonKey.trim());
+          const { error } = await client.from('series').select('id').limit(1);
+          if (error) throw error;
+
+          this.supabase = client;
+          this.mode = 'supabase';
+          localStorage.setItem(STORAGE_KEYS.SUPA_URL, url.trim());
+          localStorage.setItem(STORAGE_KEYS.SUPA_KEY, anonKey.trim());
+
+          const { data: authData } = await client.auth.getSession();
+          if (authData?.session?.user) {
+            await this.hydrateSupabaseUser(authData.session.user);
+          } else {
+            this.user = null;
+          }
+
+          client.auth.onAuthStateChange(async (_event, session) => {
+            if (session?.user) {
+              await this.hydrateSupabaseUser(session.user);
+            } else {
+              this.user = null;
+              this.progressMap = {};
+              this.bookmarks = new Set();
+            }
+            await this.fetchSupabaseCatalog();
+            this.updateNavbar();
+            this.renderMain();
+          });
+
+          await this.fetchSupabaseCatalog();
+          this.updateNavbar();
+          this.renderMain();
+          if (!silent) this.showToast("Connected to Supabase backend!");
+          return true;
+        } catch (err) {
+          if (!silent) this.showToast('Supabase connection error: ' + (err.message || err), 'error');
+          return false;
+        }
+      },
+
+      async hydrateSupabaseUser(authUser) {
+        const { data: profile } = await this.supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', authUser.id)
+          .maybeSingle();
+
+        this.user = {
+          id: authUser.id,
+          email: authUser.email,
+          username: profile?.username || authUser.email?.split('@')[0] || 'reader',
+          display_name: profile?.display_name || profile?.username || 'Reader',
+          role: profile?.role || 'reader',
+          taste_preferences: profile?.taste_preferences || {}
+        };
+
+        const [{ data: bms }, { data: progs }] = await Promise.all([
+          this.supabase.from('bookmarks').select('series_id').eq('user_id', authUser.id),
+          this.supabase.from('reading_progress').select('*').eq('user_id', authUser.id)
+        ]);
+
+        this.bookmarks = new Set((bms || []).map(b => b.series_id));
+        this.progressMap = {};
+        (progs || []).forEach(p => {
+          this.progressMap[p.chapter_id] = {
+            last_page_read: p.last_page_read,
+            is_completed: p.is_completed,
+            updated_at: p.updated_at
+          };
+        });
+      },
+
+      async fetchSupabaseCatalog() {
+        if (!this.supabase) return;
+        const [seriesRes, ratingsRes, commentsRes, likesRes, genresRes] = await Promise.all([
+          this.supabase.from('series').select('*, profiles(display_name, username), chapters(*, pages(*))').order('created_at', { ascending: false }),
+          this.supabase.from('series_ratings').select('*'),
+          this.supabase.from('comments').select('*, profiles(display_name, username)').order('created_at', { ascending: true }),
+          this.supabase.from('comment_likes').select('*'),
+          this.supabase.from('custom_genres').select('name')
+        ]);
+
+        if (genresRes?.data) {
+          genresRes.data.forEach(g => {
+            if (g.name && !this.customGenres.includes(g.name)) this.customGenres.push(g.name);
+          });
+        }
+
+        const resolveMediaUrl = (path, fallbackFn) => {
+          if (!path) return fallbackFn();
+          if (path.startsWith('http') || path.startsWith('data:')) return path;
+          const { data } = this.supabase.storage.from('comic-media').getPublicUrl(path);
+          return data?.publicUrl || fallbackFn();
+        };
+
+        this.seriesList = (seriesRes.data || []).map(s => {
+          const creatorName = s.profiles?.display_name || s.profiles?.username || 'Griot Creator';
+          const chapters = (s.chapters || [])
+            .sort((a, b) => Number(a.chapter_number) - Number(b.chapter_number))
+            .map(ch => ({
+              ...ch,
+              chapter_number: Number(ch.chapter_number),
+              pages: (ch.pages || [])
+                .sort((a, b) => a.page_number - b.page_number)
+                .map(p => ({
+                  ...p,
+                  image_url: resolveMediaUrl(p.image_path, () => '')
+                }))
+            }));
+          return {
+            ...s,
+            creator_name: creatorName,
+            cover_url: resolveMediaUrl(s.cover_path, () => ArtGenerator.generateCover({ title: s.title, creator: creatorName, format: s.format })),
+            chapters
+          };
+        });
+
+        this.ratings = ratingsRes.data || [];
+        const likesByComment = {};
+        (likesRes.data || []).forEach(l => {
+          if (!likesByComment[l.comment_id]) likesByComment[l.comment_id] = [];
+          likesByComment[l.comment_id].push(l.user_id);
+        });
+        this.comments = (commentsRes.data || []).map(c => ({
+          ...c,
+          author_name: c.profiles?.display_name || c.profiles?.username || 'Reader',
+          likes: likesByComment[c.id] || []
+        }));
+      },
+
+      disconnectToDemo() {
+        localStorage.removeItem(STORAGE_KEYS.SUPA_URL);
+        localStorage.removeItem(STORAGE_KEYS.SUPA_KEY);
+        this.initDemoData();
+        this.closeModal();
+        this.updateNavbar();
+        this.renderMain();
+        this.showToast('Switched to Local Demo Mode');
+      },
+
+      // =======================================================================
+      // PERSONALIZED RECOMMENDATION ENGINE & 5-STAR RATINGS
+      // =======================================================================
+      getSeriesRatingStats(seriesId) {
+        const list = this.ratings.filter(r => r.series_id === seriesId);
+        const count = list.length;
+        const avg = count ? (list.reduce((acc, r) => acc + Number(r.rating), 0) / count) : 0;
+        const myRating = this.user ? (list.find(r => r.user_id === this.user.id)?.rating || 0) : 0;
+        return { avg, count, myRating };
+      },
+
+      async rateSeries(seriesId, stars, ev) {
+        if (ev) ev.stopPropagation();
+        if (!this.user) {
+          this.openAuthModal('signin');
+          this.showToast('Sign in to rate stories!');
+          return;
+        }
+        const existingIdx = this.ratings.findIndex(r => r.series_id === seriesId && r.user_id === this.user.id);
+        const isClearing = existingIdx >= 0 && Number(this.ratings[existingIdx].rating) === stars;
+
+        if (this.mode === 'supabase') {
+          if (isClearing) {
+            await this.supabase.from('series_ratings').delete().match({ series_id: seriesId, user_id: this.user.id });
+          } else {
+            await this.supabase.from('series_ratings').upsert({ series_id: seriesId, user_id: this.user.id, rating: stars });
+          }
+          const { data } = await this.supabase.from('series_ratings').select('*');
+          this.ratings = data || [];
+        } else {
+          if (isClearing) {
+            this.ratings.splice(existingIdx, 1);
+          } else if (existingIdx >= 0) {
+            this.ratings[existingIdx].rating = stars;
+          } else {
+            this.ratings.push({ series_id: seriesId, user_id: this.user.id, rating: stars });
+          }
+          this.persistDemoState();
+        }
+
+        this.showToast(isClearing ? 'Rating cleared' : `Rated ${stars} ★`);
+        if (this.reader.open) this.renderReaderOverlay();
+        else this.renderMain();
+      },
+
+      renderStarsWidget(seriesId, sizeClass = 'text-base') {
+        const { avg, count, myRating } = this.getSeriesRatingStats(seriesId);
+        const displayStars = myRating || Math.round(avg);
+        let starsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          const filled = i <= displayStars;
+          starsHtml += `<button onclick="app.rateSeries('${seriesId}', ${i}, event)"
+            title="Rate ${i} star${i > 1 ? 's' : ''}"
+            class="${sizeClass} leading-none transition transform hover:scale-125 ${filled ? 'text-[#F2C97D]' : 'text-stone-600 hover:text-amber-300'}">★</button>`;
+        }
+        return `<div class="inline-flex items-center gap-1.5" onclick="event.stopPropagation()">
+          <div class="flex items-center gap-0.5">${starsHtml}</div>
+          <span class="text-xs font-bold text-[#F2C97D]">${count ? avg.toFixed(1) : 'New'}</span>
+          <span class="text-[11px] text-[#C7AD8F]">(${count})</span>
+          ${myRating ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold text-amber-200">Yours: ${myRating}★</span>` : ''}
+        </div>`;
+      },
+
+      getActiveTastePreferences() {
+        if (this.user?.taste_preferences && Object.keys(this.user.taste_preferences).length) {
+          return this.user.taste_preferences;
+        }
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEYS.GUEST_TASTE) || '{}');
+        } catch {
+          return {};
+        }
+      },
+
+      getRecommendations() {
+        const visible = this.seriesList.filter(s => s.is_published || (this.user && s.creator_id === this.user.id));
+        const taste = this.getActiveTastePreferences();
+        const genreWeights = {};
+        const formatWeights = {};
+        const signalSources = {}; // genre/format -> reason label
+
+        // 1. Taste Onboarding Quiz Weights
+        const vibeBoosts = {
+          mythic: ['Action/Adventure', 'Fantasy', 'Supernatural', 'Action', 'Superhero'],
+          intrigue: ['Mystery/Thriller', 'Crime/Noir', 'Mystery', 'Thriller', 'Psychological'],
+          lush: ['Romance', 'Drama', 'Historical', 'Slice of Life'],
+          futurist: ['Sci-Fi', 'Mecha', 'Isekai', 'Action/Adventure']
+        };
+        (taste.formats || []).forEach(f => {
+          formatWeights[f] = (formatWeights[f] || 0) + 14;
+        });
+        (taste.genres || []).forEach(g => {
+          genreWeights[g] = (genreWeights[g] || 0) + 16;
+          signalSources[g] = `Tailored to your Taste Quiz (${g})`;
+        });
+        (vibeBoosts[taste.vibe] || []).forEach(g => {
+          genreWeights[g] = (genreWeights[g] || 0) + 8;
+        });
+
+        // 2. Reading History Signals
+        visible.forEach(s => {
+          const readChaps = (s.chapters || []).filter(ch => this.progressMap[ch.id]);
+          if (readChaps.length > 0) {
+            formatWeights[s.format] = (formatWeights[s.format] || 0) + 15;
+            (s.genres || []).forEach(g => {
+              genreWeights[g] = (genreWeights[g] || 0) + 18;
+              signalSources[g] = `Because you're reading ${s.title}`;
+            });
+          }
+          // 3. Bookmarks
+          if (this.bookmarks.has(s.id)) {
+            formatWeights[s.format] = (formatWeights[s.format] || 0) + 10;
+            (s.genres || []).forEach(g => {
+              genreWeights[g] = (genreWeights[g] || 0) + 12;
+              if (!signalSources[g]) signalSources[g] = `Matches your bookmarked story ${s.title}`;
+            });
+          }
+          // 4. User's 4-5 Star Ratings
+          const { myRating } = this.getSeriesRatingStats(s.id);
+          if (myRating >= 4) {
+            formatWeights[s.format] = (formatWeights[s.format] || 0) + myRating * 3;
+            (s.genres || []).forEach(g => {
+              genreWeights[g] = (genreWeights[g] || 0) + myRating * 4;
+              signalSources[g] = `Because you rated ${s.title} ${myRating}★`;
+            });
+          }
+        });
+
+        const hasPersonalSignals = Object.keys(genreWeights).length > 0 || Object.keys(formatWeights).length > 0;
+
+        const scored = visible.map(s => {
+          const stats = this.getSeriesRatingStats(s.id);
+          let score = (stats.avg || 4.3) * 10 + Math.min(stats.count * 2, 10);
+          let topReason = stats.count ? `Top community rated (${stats.avg.toFixed(1)}★)` : 'Featured New Release';
+
+          if (hasPersonalSignals) {
+            let bestGenreGain = 0;
+            (s.genres || []).forEach(g => {
+              const w = genreWeights[g] || 0;
+              score += w;
+              if (w > bestGenreGain && signalSources[g]) {
+                bestGenreGain = w;
+                topReason = signalSources[g];
+              }
+            });
+            score += (formatWeights[s.format] || 0);
+            if (this.bookmarks.has(s.id)) score += 6;
+          }
+
+          const matchPct = Math.min(99, Math.max(76, Math.round(68 + score * 0.28)));
+          return { series: s, score, matchPct, reason: topReason, stats };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        return { scored, hasPersonalSignals };
+      },
+
+      getContinueReadingList() {
+        if (!this.user && Object.keys(this.progressMap).length === 0) return [];
+        const items = [];
+        this.seriesList.forEach(s => {
+          let latest = null;
+          let latestChap = null;
+          (s.chapters || []).forEach(ch => {
+            const p = this.progressMap[ch.id];
+            if (p) {
+              if (!latest || new Date(p.updated_at || 0) >= new Date(latest.updated_at || 0)) {
+                latest = p;
+                latestChap = ch;
+              }
+            }
+          });
+          if (latest && latestChap) {
+            const total = Math.max(1, (latestChap.pages || []).length);
+            const pct = latest.is_completed ? 100 : Math.min(100, Math.round((latest.last_page_read / total) * 100));
+            items.push({ series: s, chapter: latestChap, progress: latest, totalPages: total, pct });
+          }
+        });
+        items.sort((a, b) => new Date(b.progress.updated_at || 0) - new Date(a.progress.updated_at || 0));
+        return items;
+      },
+
+      // =======================================================================
+      // NAVBAR & VIEW NAVIGATION
+      // =======================================================================
+      updateNavbar() {
+        const dot = document.getElementById('backendDot');
+        const lbl = document.getElementById('backendLabel');
+        if (this.mode === 'supabase') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          lbl.textContent = 'Connected to Supabase';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          lbl.textContent = 'Demo Mode (Local)';
+        }
+
+        const authArea = document.getElementById('authArea');
+        if (!this.user) {
+          authArea.innerHTML = `
+            <button onclick="app.openAuthModal('signin')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-amber-700/70 bg-[#1F130C] text-[#F2C97D] hover:bg-amber-950">
+              Sign In / Join
+            </button>`;
+          return;
+        }
+
+        const initials = (this.user.display_name || this.user.username || 'U').slice(0, 2).toUpperCase();
+        const roleBadge = this.user.role === 'creator' || this.user.role === 'admin'
+          ? `<span class="px-1.5 py-0.5 rounded bg-[#C83E2B] text-[10px] font-extrabold uppercase text-white">Creator</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-[#2E7D47] text-[10px] font-extrabold uppercase text-white">Reader</span>`;
+
+        authArea.innerHTML = `
+          <button onclick="app.toggleProfileMenu(event)"
+            class="flex items-center gap-2 px-2.5 py-1 rounded-xl border border-amber-800/70 bg-[#1F130C] hover:border-amber-500">
+            <span class="w-7 h-7 rounded-lg bg-amber-700 text-white font-extrabold text-xs flex items-center justify-center">${initials}</span>
+            <span class="hidden md:inline text-xs font-bold text-[#FBF3E4]">${ArtGenerator.escapeXml(this.user.display_name)}</span>
+            ${roleBadge}
+          </button>
+          ${this.profileMenuOpen ? `
+            <div class="absolute right-0 mt-2 w-60 rounded-2xl bg-[#1F130C] border border-amber-700/70 shadow-2xl py-2 z-50 text-xs">
+              <div class="px-4 py-2 border-b border-amber-900/50">
+                <p class="font-bold text-sm text-[#F2C97D]">${ArtGenerator.escapeXml(this.user.display_name)}</p>
+                <p class="text-[#C7AD8F] truncate">@${ArtGenerator.escapeXml(this.user.username)}</p>
+              </div>
+              <button onclick="app.showHome(); app.profileMenuOpen=false; app.updateNavbar();" class="w-full text-left px-4 py-2 hover:bg-amber-900/30">🏠 Personalized Home</button>
+              <button onclick="app.showBookmarks(); app.profileMenuOpen=false; app.updateNavbar();" class="w-full text-left px-4 py-2 hover:bg-amber-900/30">🔖 My Bookmarks (${this.bookmarks.size})</button>
+              <button onclick="app.openTasteQuiz(); app.profileMenuOpen=false; app.updateNavbar();" class="w-full text-left px-4 py-2 hover:bg-amber-900/30 text-amber-300 font-semibold">✦ Reading Taste Quiz</button>
+              ${this.user.role === 'creator' || this.user.role === 'admin'
+                ? `<button onclick="app.openStudioModal(); app.profileMenuOpen=false; app.updateNavbar();" class="w-full text-left px-4 py-2 hover:bg-amber-900/30 text-amber-200 font-bold">🎨 Creator Studio (Upload)</button>`
+                : `<button onclick="app.upgradeToCreator()" class="w-full text-left px-4 py-2 hover:bg-amber-900/30 text-emerald-300 font-bold">⚡ Upgrade to Creator Role</button>`
+              }
+              ${this.mode === 'demo' ? `
+                <div class="border-t border-amber-900/50 mt-1 pt-1 px-4 py-1.5 text-[11px] text-[#C7AD8F]">Quick Demo Switch:</div>
+                <button onclick="app.switchDemoAccount('demo-reader-amara')" class="w-full text-left px-4 py-1.5 hover:bg-amber-900/30">Switch → Amara (Reader)</button>
+                <button onclick="app.switchDemoAccount('demo-creator-chidi')" class="w-full text-left px-4 py-1.5 hover:bg-amber-900/30">Switch → Chidi (Creator)</button>
+              ` : ''}
+              <div class="border-t border-amber-900/50 mt-1 pt-1">
+                <button onclick="app.signOut()" class="w-full text-left px-4 py-2 text-rose-400 hover:bg-rose-950/40 font-semibold">Sign Out</button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+      },
+
+      toggleProfileMenu(ev) {
+        ev.stopPropagation();
+        this.profileMenuOpen = !this.profileMenuOpen;
+        this.updateNavbar();
+      },
+
+      showHome() {
+        this.view = 'home';
+        this.activeSeriesId = null;
+        this.renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      showBookmarks() {
+        this.view = 'bookmarks';
+        this.renderMain();
+      },
+
+      openSeriesDetail(seriesId) {
+        this.view = 'series';
+        this.activeSeriesId = seriesId;
+        this.replyingToId = null;
+        this.renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      setSearch(val) {
+        this.searchQuery = val.trim();
+        if (this.view !== 'home') this.view = 'home';
+        this.renderMain();
+      },
+
+      setFormatFilter(fmt) {
+        this.formatFilter = fmt;
+        this.renderMain();
+      },
+
+      setGenreFilter(genre) {
+        this.genreFilter = genre;
+        this.renderMain();
+      },
+
+      async toggleBookmark(seriesId, ev) {
+        if (ev) ev.stopPropagation();
+        if (!this.user) {
+          this.openAuthModal('signin');
+          this.showToast('Sign in to bookmark stories!');
+          return;
+        }
+        const has = this.bookmarks.has(seriesId);
+        if (this.mode === 'supabase') {
+          if (has) {
+            await this.supabase.from('bookmarks').delete().match({ user_id: this.user.id, series_id: seriesId });
+            this.bookmarks.delete(seriesId);
+          } else {
+            await this.supabase.from('bookmarks').insert({ user_id: this.user.id, series_id: seriesId });
+            this.bookmarks.add(seriesId);
+          }
+        } else {
+          if (has) this.bookmarks.delete(seriesId);
+          else this.bookmarks.add(seriesId);
+          this.persistDemoState();
+        }
+        this.updateNavbar();
+        this.renderMain();
+        this.showToast(has ? 'Removed from bookmarks' : 'Saved to My Bookmarks!');
+      },
+
+      // =======================================================================
+      // MAIN VIEW RENDERER (PERSONALIZED HOME, BOOKMARKS, SERIES DETAIL)
+      // =======================================================================
+      renderMain() {
+        const root = document.getElementById('mainContent');
+        if (this.view === 'series') {
+          root.innerHTML = this.renderSeriesDetailHTML();
+          return;
+        }
+        if (this.view === 'bookmarks') {
+          root.innerHTML = this.renderBookmarksHTML();
+          return;
+        }
+        root.innerHTML = this.renderHomeHTML();
+      },
+
+      renderHomeHTML() {
+        const { scored, hasPersonalSignals } = this.getRecommendations();
+        const continueList = this.getContinueReadingList();
+        const hero = scored[0];
+        const allGenres = ['All', ...this.getAllGenres()];
+
+        // Filter catalog
+        const q = this.searchQuery.toLowerCase();
+        const filtered = scored.filter(({ series }) => {
+          const fmtMatch = this.formatFilter === 'all' || series.format === this.formatFilter;
+          const genMatch = this.genreFilter === 'All' || (series.genres || []).some(g => g.toLowerCase() === this.genreFilter.toLowerCase());
+          const searchMatch = !q ||
+            series.title.toLowerCase().includes(q) ||
+            (series.creator_name || '').toLowerCase().includes(q) ||
+            (series.synopsis || '').toLowerCase().includes(q) ||
+            (series.genres || []).some(g => g.toLowerCase().includes(q));
+          return fmtMatch && genMatch && searchMatch;
+        });
+
+        const userFirst = this.user ? ArtGenerator.escapeXml(this.user.display_name.split(' ')[0]) : null;
+        const heroHeadingBadge = userFirst
+          ? `#1 Recommended For ${userFirst} • ${hero ? hero.matchPct : 95}% Match`
+          : (hasPersonalSignals ? `#1 Match From Your Taste Quiz • ${hero ? hero.matchPct : 95}% Match` : 'Featured Spotlight Story');
+
+        return `
+          <!-- ORISHA TAPESTRY #1 RECOMMENDED HERO SPOTLIGHT -->
+          ${hero && !this.searchQuery ? `
+            <section class="rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-700/70"
+                     style="background: linear-gradient(135deg, #ECA76B 0%, #DF9353 55%, #C97A3B 100%);">
+              ${ArtGenerator.friezeBannerSVG()}
+              <div class="p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-8 text-[#180D07]">
+                <img src="${hero.series.cover_url}" alt="${ArtGenerator.escapeXml(hero.series.title)}"
+                     onclick="app.openSeriesDetail('${hero.series.id}')"
+                     class="w-40 md:w-48 aspect-[3/4] object-cover rounded-xl shadow-2xl border-2 border-[#180D07] cursor-pointer transform hover:scale-[1.02] transition" />
+                <div class="flex-1 space-y-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#180D07] text-[#F2C97D]">
+                      ✦ ${heroHeadingBadge}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase text-white"
+                          style="background:${ArtGenerator.formatMeta(hero.series.format).color}">
+                      ${ArtGenerator.formatMeta(hero.series.format).label} • ${ArtGenerator.formatMeta(hero.series.format).dirLabel}
+                    </span>
+                  </div>
+                  <h1 onclick="app.openSeriesDetail('${hero.series.id}')"
+                      class="font-carved text-3xl md:text-5xl font-black tracking-tight cursor-pointer hover:underline">
+                    ${ArtGenerator.escapeXml(hero.series.title)}
+                  </h1>
+                  <p class="text-xs font-extrabold uppercase tracking-widest text-[#3B1E0E]">
+                    By ${ArtGenerator.escapeXml(hero.series.creator_name)}  •  ${ArtGenerator.escapeXml(hero.reason)}
+                  </p>
+                  <p class="text-sm md:text-base font-medium text-[#241208] max-w-2xl line-clamp-3">
+                    ${ArtGenerator.escapeXml(hero.series.synopsis)}
+                  </p>
+                  <div class="bg-[#180D07]/90 inline-block px-3.5 py-2 rounded-xl">
+                    ${this.renderStarsWidget(hero.series.id, 'text-lg')}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button onclick="app.startReadingSeries('${hero.series.id}')"
+                      class="px-5 py-2.5 rounded-xl text-sm font-extrabold text-white shadow-lg hover:opacity-95 transition"
+                      style="background:#C83E2B;">
+                      ▶ Read First / Resume Chapter
+                    </button>
+                    <button onclick="app.openSeriesDetail('${hero.series.id}')"
+                      class="px-4 py-2.5 rounded-xl text-sm font-bold bg-[#180D07] text-[#FBF3E4] hover:bg-stone-900">
+                      Series Details & Comments
+                    </button>
+                    <button onclick="app.openTasteQuiz()"
+                      class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold border-2 border-[#180D07] text-[#180D07] hover:bg-[#180D07]/10">
+                      ✦ Take / Retake Taste Quiz
+                    </button>
+                  </div>
+                </div>
+              </div>
+              ${ArtGenerator.friezeBannerSVG()}
+            </section>
+          ` : ''}
+
+          <!-- CONTINUE READING STRIP -->
+          ${continueList.length && !this.searchQuery ? `
+            <section class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-carved text-xl font-bold text-[#F2C97D]">📖 Continue Reading</h2>
+                <span class="text-xs text-[#C7AD8F]">Feeds your live recommendations</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${continueList.slice(0, 3).map(item => `
+                  <div onclick="app.openReader('${item.series.id}', '${item.chapter.id}', ${item.progress.last_page_read})"
+                       class="flex items-center gap-3.5 p-3 rounded-xl bg-[#1F130C] border border-amber-800/50 hover:border-[#F2C97D] cursor-pointer transition">
+                    <img src="${item.series.cover_url}" alt="" class="w-14 h-20 object-cover rounded-lg border border-amber-700/60"/>
+                    <div class="flex-1 min-w-0">
+                      <p class="font-bold text-sm truncate text-[#FBF3E4]">${ArtGenerator.escapeXml(item.series.title)}</p>
+                      <p class="text-xs text-[#C7AD8F]">Ch. ${item.chapter.chapter_number}: ${ArtGenerator.escapeXml(item.chapter.title || '')}</p>
+                      <div class="mt-2 h-1.5 w-full rounded-full bg-stone-800 overflow-hidden">
+                        <div class="h-full bg-[#C83E2B]" style="width:${item.pct}%"></div>
+                      </div>
+                      <p class="text-[11px] text-amber-300 mt-1 font-semibold">
+                        ${item.progress.is_completed ? '✓ Completed' : `Page ${item.progress.last_page_read} of ${item.totalPages}`}
+                      </p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- TOP RECOMMENDED FOR YOU SHELF -->
+          ${scored.length > 1 && !this.searchQuery && this.formatFilter === 'all' && this.genreFilter === 'All' ? `
+            <section class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-carved text-xl md:text-2xl font-bold text-[#F2C97D]">
+                    ✦ ${userFirst ? `Top Recommended For ${userFirst}` : 'Top Recommended Stories'}
+                  </h2>
+                  <p class="text-xs text-[#C7AD8F]">Ranked by your reading progress, 5-star ratings, bookmarks, and Taste Quiz</p>
+                </div>
+                <button onclick="app.openTasteQuiz()" class="text-xs font-bold text-amber-300 hover:underline">Customize Taste Preferences →</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${scored.slice(0, 3).map(item => this.renderSeriesCardHTML(item, true)).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- FORMAT FILTER TABS & 23+ GENRE FILTER BAR -->
+          <section class="space-y-4 pt-2 border-t border-amber-900/40">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-carved text-xl font-bold text-[#FBF3E4]">🏺 Explore Story Pot Catalog</h2>
+              <div class="flex flex-wrap gap-2">
+                ${[
+                  { id: 'all', label: 'All Formats', color: '#B45309' },
+                  { id: 'manga', label: 'Manga (RTL ←)', color: '#C83E2B' },
+                  { id: 'comic', label: 'Comic (LTR →)', color: '#283B73' },
+                  { id: 'webtoon', label: 'Webtoon (Scroll ↓)', color: '#2E7D47' }
+                ].map(t => `
+                  <button onclick="app.setFormatFilter('${t.id}')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition border ${this.formatFilter === t.id ? 'text-white border-amber-300 shadow' : 'bg-[#1F130C] text-[#C7AD8F] border-amber-900/50 hover:border-amber-600'}"
+                    style="${this.formatFilter === t.id ? `background:${t.color}` : ''}">
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Genre Filter Chips -->
+            <div class="flex flex-wrap gap-1.5">
+              ${allGenres.map(g => `
+                <button onclick="app.setGenreFilter('${g.replace(/'/g, "\\'")}')"
+                  class="px-3 py-1 rounded-full text-xs font-semibold border transition ${this.genreFilter.toLowerCase() === g.toLowerCase() ? 'bg-[#F2C97D] text-[#180D07] border-amber-200 font-extrabold' : 'bg-[#1F130C] text-[#C7AD8F] border-amber-900/40 hover:border-amber-500'}">
+                  ${ArtGenerator.escapeXml(g)}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Catalog Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+              ${filtered.length
+                ? filtered.map(item => this.renderSeriesCardHTML(item, false)).join('')
+                : `<div class="col-span-full text-center py-14 bg-[#1F130C] rounded-2xl border border-amber-900/40">
+                    <p class="text-lg font-bold text-[#F2C97D]">No stories matched your filter</p>
+                    <p class="text-xs text-[#C7AD8F] mt-1">Try resetting the format or genre filter, or publish a new story in Creator Studio!</p>
+                  </div>`
+              }
+            </div>
+          </section>
+        `;
+      },
+
+      renderSeriesCardHTML({ series, matchPct, reason }, showReason = false) {
+        const meta = ArtGenerator.formatMeta(series.format);
+        const bookmarked = this.bookmarks.has(series.id);
+        const chapCount = (series.chapters || []).length;
+        return `
+          <article onclick="app.openSeriesDetail('${series.id}')"
+                   class="group rounded-2xl overflow-hidden bg-[#1F130C] border border-amber-900/50 hover:border-[#F2C97D] shadow-xl flex flex-col cursor-pointer transition">
+            <div class="relative aspect-[3/4] overflow-hidden bg-stone-950">
+              <img src="${series.cover_url}" alt="${ArtGenerator.escapeXml(series.title)}"
+                   class="w-full h-full object-cover group-hover:scale-105 transition duration-300"/>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase text-white shadow"
+                    style="background:${meta.color}">
+                ${meta.label} • ${meta.dirLabel}
+              </span>
+              ${!series.is_published ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded bg-amber-500 text-stone-950 text-[10px] font-black uppercase">Private Draft</span>` : ''}
+              <span class="absolute top-3 right-3 px-2 py-1 rounded-lg text-[11px] font-extrabold bg-black/85 text-[#F2C97D] border border-amber-600/40">
+                ${matchPct}% Match
+              </span>
+              <button onclick="app.toggleBookmark('${series.id}', event)"
+                      title="${bookmarked ? 'Remove Bookmark' : 'Bookmark Series'}"
+                      class="absolute bottom-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-lg border ${bookmarked ? 'bg-[#C83E2B] text-white border-amber-200' : 'bg-black/75 text-amber-200 border-amber-700/60 hover:bg-black'}">
+                ${bookmarked ? '★' : '☆'}
+              </button>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <h3 class="font-carved text-lg font-bold text-[#FBF3E4] group-hover:text-[#F2C97D] line-clamp-1">${ArtGenerator.escapeXml(series.title)}</h3>
+                <p class="text-xs text-[#C7AD8F]">By ${ArtGenerator.escapeXml(series.creator_name)} • ${chapCount} Chapter${chapCount === 1 ? '' : 's'}</p>
+                ${showReason ? `<p class="text-[11px] text-amber-300/90 font-semibold line-clamp-1">✦ ${ArtGenerator.escapeXml(reason)}</p>` : ''}
+                <p class="text-xs text-[#C7AD8F]/90 line-clamp-2 pt-0.5">${ArtGenerator.escapeXml(series.synopsis)}</p>
+              </div>
+              <div class="space-y-2 pt-1 border-t border-amber-900/30">
+                ${this.renderStarsWidget(series.id, 'text-sm')}
+                <div class="flex flex-wrap gap-1">
+                  ${(series.genres || []).slice(0, 3).map(g => `
+                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-black/40 border border-amber-900/50 text-amber-200">${ArtGenerator.escapeXml(g)}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      },
+
+      renderBookmarksHTML() {
+        const { scored } = this.getRecommendations();
+        const saved = scored.filter(item => this.bookmarks.has(item.series.id));
+        return `
+          <section class="space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="font-carved text-2xl md:text-3xl font-bold text-[#F2C97D]">🔖 My Bookmarked Stories</h1>
+                <p class="text-xs text-[#C7AD8F]">Saved series sync to your account and shape your homepage recommendations.</p>
+              </div>
+              <button onclick="app.showHome()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1F130C] border border-amber-800/60 hover:border-amber-500">← Back to Catalog</button>
+            </div>
+            ${saved.length
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">${saved.map(item => this.renderSeriesCardHTML(item, true)).join('')}</div>`
+              : `<div class="text-center py-16 bg-[#1F130C] rounded-2xl border border-amber-900/40 space-y-3">
+                  <p class="text-lg font-bold text-[#F2C97D]">Your story pot has no bookmarks yet</p>
+                  <button onclick="app.showHome()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#C83E2B] text-white">Explore Stories</button>
+                </div>`
+            }
+          </section>
+        `;
+      },
+
+      // =======================================================================
+      // SERIES DETAIL VIEW + COLLAPSIBLE COMMENT SECTION
+      // =======================================================================
+      renderSeriesDetailHTML() {
+        const s = this.seriesList.find(x => x.id === this.activeSeriesId);
+        if (!s) return `<div class="py-16 text-center"><button onclick="app.showHome()" class="px-4 py-2 rounded-xl bg-[#C83E2B] text-white text-xs font-bold">← Back Home</button></div>`;
+
+        const meta = ArtGenerator.formatMeta(s.format);
+        const isOwner = this.user && s.creator_id === this.user.id;
+        const bookmarked = this.bookmarks.has(s.id);
+        const seriesComments = this.comments.filter(c => c.series_id === s.id && !c.chapter_id);
+
+        return `
+          <div class="space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="app.showHome()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1F130C] border border-amber-800/60 hover:border-amber-500">
+                ← Back to Story Pot
+              </button>
+              ${isOwner ? `
+                <div class="flex items-center gap-2">
+                  <button onclick="app.openStudioModal('new-chapter', '${s.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#2E7D47] text-white">+ Upload Chapter</button>
+                  <button onclick="app.openEditSeriesModal('${s.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-700 text-white">Edit Series</button>
+                  <button onclick="app.deleteSeries('${s.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-800 text-white">Delete</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Header Card -->
+            <section class="rounded-2xl overflow-hidden bg-[#1F130C] border border-amber-800/60 shadow-2xl">
+              ${ArtGenerator.friezeBannerSVG()}
+              <div class="p-6 md:p-8 flex flex-col md:flex-row gap-6 md:gap-8">
+                <img src="${s.cover_url}" alt="${ArtGenerator.escapeXml(s.title)}"
+                     class="w-44 md:w-56 aspect-[3/4] object-cover rounded-xl border-2 border-amber-600/70 shadow-xl self-center md:self-start"/>
+                <div class="flex-1 space-y-4">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase text-white" style="background:${meta.color}">
+                      ${meta.label} • ${meta.dirLabel}
+                    </span>
+                    <span class="px-3 py-1 rounded-lg text-xs font-bold bg-black/40 border border-amber-800/50 text-amber-200">
+                      Reading Mode: ${s.reading_direction.toUpperCase()}
+                    </span>
+                    ${!s.is_published ? `<span class="px-2.5 py-1 rounded-lg text-xs font-black bg-amber-500 text-stone-950">DRAFT</span>` : ''}
+                  </div>
+                  <h1 class="font-carved text-3xl md:text-4xl font-black text-[#F2C97D]">${ArtGenerator.escapeXml(s.title)}</h1>
+                  <p class="text-sm font-semibold text-[#C7AD8F]">Created by <span class="text-[#FBF3E4]">${ArtGenerator.escapeXml(s.creator_name)}</span></p>
+                  <div>${this.renderStarsWidget(s.id, 'text-xl')}</div>
+                  <p class="text-sm md:text-base text-[#FBF3E4]/90 leading-relaxed max-w-3xl">${ArtGenerator.escapeXml(s.synopsis)}</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${(s.genres || []).map(g => `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-black/50 border border-amber-800/60 text-amber-200">${ArtGenerator.escapeXml(g)}</span>`).join('')}
+                  </div>
+                  <div class="flex flex-wrap gap-3 pt-2">
+                    <button onclick="app.startReadingSeries('${s.id}')"
+                            class="px-5 py-2.5 rounded-xl text-sm font-extrabold text-white shadow-lg"
+                            style="background:#C83E2B;">
+                      ▶ Start / Resume Reading
+                    </button>
+                    <button onclick="app.toggleBookmark('${s.id}')"
+                            class="px-4 py-2.5 rounded-xl text-sm font-bold border ${bookmarked ? 'bg-amber-600/30 border-amber-400 text-[#F2C97D]' : 'bg-black/40 border-amber-800/60 text-[#C7AD8F] hover:border-amber-500'}">
+                      ${bookmarked ? '★ Bookmarked' : '☆ Bookmark Series'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Chapter List -->
+            <section class="rounded-2xl bg-[#1F130C] border border-amber-900/50 p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-carved text-xl font-bold text-[#F2C97D]">📜 Chapters (${(s.chapters || []).length})</h2>
+                <span class="text-xs text-[#C7AD8F]">Click ✓ badge to toggle Read / Unread</span>
+              </div>
+              ${(s.chapters || []).length ? `
+                <div class="divide-y divide-amber-900/30">
+                  ${s.chapters.map(ch => {
+                    const prog = this.progressMap[ch.id];
+                    const total = (ch.pages || []).length;
+                    const isRead = prog?.is_completed;
+                    return `
+                      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-amber-950/20 px-2 rounded-xl transition">
+                        <div onclick="app.openReader('${s.id}', '${ch.id}', ${prog?.last_page_read || 1})" class="flex-1 cursor-pointer">
+                          <p class="font-bold text-sm text-[#FBF3E4]">
+                            Chapter ${ch.chapter_number}${ch.title ? ` — ${ArtGenerator.escapeXml(ch.title)}` : ''}
+                          </p>
+                          <p class="text-xs text-[#C7AD8F]">
+                            ${total} Page${total === 1 ? '' : 's'}
+                            ${prog ? ` • ${isRead ? 'Completed' : `Last on Page ${prog.last_page_read}`}` : ''}
+                          </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <button onclick="app.toggleChapterRead('${ch.id}', ${total})"
+                                  class="px-2.5 py-1 rounded-lg text-xs font-bold border ${isRead ? 'bg-emerald-800/60 border-emerald-400 text-emerald-200' : 'bg-black/40 border-amber-900/60 text-[#C7AD8F]'}">
+                            ${isRead ? '✓ Read' : 'Mark Read'}
+                          </button>
+                          <button onclick="app.openReader('${s.id}', '${ch.id}', ${prog?.last_page_read || 1})"
+                                  class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#C83E2B] text-white">
+                            Read →
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `<p class="text-sm text-[#C7AD8F]">No chapters uploaded yet.</p>`}
+            </section>
+
+            <!-- COLLAPSIBLE SERIES COMMENT SECTION -->
+            <section class="rounded-2xl bg-[#1F130C] border border-amber-800/60 overflow-hidden">
+              <button onclick="app.toggleSeriesComments()"
+                      class="w-full px-6 py-4 flex items-center justify-between text-left bg-[#26170E] hover:bg-[#2E1C11] transition">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-carved text-lg md:text-xl font-bold text-[#F2C97D]">💬 Community Discussion</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#C83E2B] text-white">${seriesComments.length}</span>
+                </div>
+                <span class="text-xs font-bold text-[#C7AD8F] flex items-center gap-1.5">
+                  ${this.seriesCommentsOpen ? 'Hide Comments' : 'Show Comments'}
+                  <span class="inline-block transition-transform duration-200 ${this.seriesCommentsOpen ? 'rotate-180' : ''}">▼</span>
+                </span>
+              </button>
+              <div class="collapse-grid ${this.seriesCommentsOpen ? 'open' : ''}">
+                <div class="collapse-inner">
+                  <div class="p-6 border-t border-amber-900/40">
+                    ${this.renderCommentsBlockHTML(s.id, null, s.creator_id)}
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      toggleSeriesComments() {
+        this.seriesCommentsOpen = !this.seriesCommentsOpen;
+        localStorage.setItem(STORAGE_KEYS.COMMENT_OPEN, String(this.seriesCommentsOpen));
+        this.renderMain();
+      },
+
+      renderCommentsBlockHTML(seriesId, chapterId, creatorId) {
+        const list = this.comments.filter(c =>
+          c.series_id === seriesId &&
+          (chapterId ? c.chapter_id === chapterId : !c.chapter_id)
+        );
+        const roots = list.filter(c => !c.parent_id);
+        if (this.commentSort === 'top') {
+          roots.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+        } else {
+          roots.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        }
+
+        const domPrefix = chapterId ? `ch_${chapterId}` : `ser_${seriesId}`;
+
+        return `
+          <div class="space-y-5">
+            <!-- New Comment Composer -->
+            <div class="space-y-2.5 bg-black/30 p-4 rounded-xl border border-amber-900/50">
+              <textarea id="cmtInput_${domPrefix}" rows="2"
+                placeholder="${this.user ? 'Share your thoughts on this story...' : 'Sign in to join the conversation...'}"
+                class="w-full bg-[#140C07] border border-amber-900/60 focus:border-[#F2C97D] rounded-xl p-3 text-xs md:text-sm text-[#FBF3E4] outline-none"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 text-xs text-[#C7AD8F] cursor-pointer">
+                  <input id="cmtSpoiler_${domPrefix}" type="checkbox" class="accent-[#C83E2B]" />
+                  <span>⚠️ Contains Spoilers (blur until clicked)</span>
+                </label>
+                <button onclick="app.postComment('${seriesId}', ${chapterId ? `'${chapterId}'` : 'null'}, null, '${domPrefix}')"
+                        class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-[#C83E2B] text-white hover:opacity-95">
+                  Post Comment
+                </button>
+              </div>
+            </div>
+
+            <!-- Sort Bar -->
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#C7AD8F] font-semibold">${list.length} Comment${list.length === 1 ? '' : 's'}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="app.setCommentSort('top')" class="px-2.5 py-1 rounded-lg font-bold ${this.commentSort === 'top' ? 'bg-amber-600 text-white' : 'bg-black/40 text-[#C7AD8F]'}">Top</button>
+                <button onclick="app.setCommentSort('newest')" class="px-2.5 py-1 rounded-lg font-bold ${this.commentSort === 'newest' ? 'bg-amber-600 text-white' : 'bg-black/40 text-[#C7AD8F]'}">Newest</button>
+              </div>
+            </div>
+
+            <!-- Threads -->
+            <div class="space-y-3">
+              ${roots.length ? roots.map(c => {
+                const replies = list.filter(r => r.parent_id === c.id);
+                return this.renderSingleCommentHTML(c, replies, seriesId, chapterId, creatorId);
+              }).join('') : `<p class="text-xs text-[#C7AD8F] py-4 text-center">No comments yet—be the first Griot in the circle!</p>`}
+            </div>
+          </div>
+        `;
+      },
+
+      renderSingleCommentHTML(c, replies, seriesId, chapterId, creatorId) {
+        const liked = this.user && (c.likes || []).includes(this.user.id);
+        const canDelete = this.user && this.user.id === c.user_id;
+        const isCreator = c.user_id === creatorId;
+
+        const renderBody = (item) => item.is_spoiler
+          ? `<div onclick="this.classList.toggle('revealed')" title="Click to reveal spoiler" class="spoiler-blur text-xs md:text-sm text-[#FBF3E4] bg-amber-950/40 p-2 rounded-lg border border-amber-700/40">${ArtGenerator.escapeXml(item.body)}</div>
+             <span class="text-[10px] text-amber-400 font-bold">⚠️ Spoiler (click blurred text to toggle)</span>`
+          : `<p class="text-xs md:text-sm text-[#FBF3E4]/95 leading-relaxed">${ArtGenerator.escapeXml(item.body)}</p>`;
+
+        return `
+          <div class="p-3.5 rounded-xl bg-black/35 border border-amber-900/40 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs text-[#F2C97D]">${ArtGenerator.escapeXml(c.author_name || 'Reader')}</span>
+                ${isCreator ? `<span class="px-1.5 py-0.5 rounded bg-[#C83E2B] text-[9px] font-black uppercase text-white">CREATOR</span>` : ''}
+                <span class="text-[11px] text-[#C7AD8F]">${new Date(c.created_at).toLocaleDateString()}</span>
+              </div>
+              ${canDelete ? `<button onclick="app.deleteComment('${c.id}')" class="text-[11px] text-rose-400 hover:underline">Delete</button>` : ''}
+            </div>
+            ${renderBody(c)}
+            <div class="flex items-center gap-4 text-xs pt-1">
+              <button onclick="app.toggleCommentLike('${c.id}')" class="font-bold ${liked ? 'text-[#F2C97D]' : 'text-[#C7AD8F] hover:text-white'}">
+                ♥ ${(c.likes || []).length}
+              </button>
+              <button onclick="app.toggleReplyBox('${c.id}')" class="text-[#C7AD8F] hover:text-amber-300 font-semibold">Reply</button>
+            </div>
+
+            ${this.replyingToId === c.id ? `
+              <div class="pl-4 pt-2 space-y-2">
+                <input id="replyInput_${c.id}" type="text" placeholder="Write a reply..."
+                       class="w-full bg-[#140C07] border border-amber-800/60 rounded-lg px-3 py-1.5 text-xs text-[#FBF3E4] outline-none"/>
+                <div class="flex gap-2">
+                  <button onclick="app.postComment('${seriesId}', ${chapterId ? `'${chapterId}'` : 'null'}, '${c.id}', 'reply_${c.id}')"
+                          class="px-3 py-1 rounded-lg text-xs font-bold bg-[#C83E2B] text-white">Reply</button>
+                  <button onclick="app.toggleReplyBox(null)" class="px-3 py-1 rounded-lg text-xs text-[#C7AD8F]">Cancel</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${replies.length ? `
+              <div class="pl-4 border-l-2 border-amber-800/50 space-y-2 pt-1">
+                ${replies.map(r => `
+                  <div class="p-2.5 rounded-lg bg-black/30 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-xs text-amber-200">${ArtGenerator.escapeXml(r.author_name || 'Reader')}</span>
+                        ${r.user_id === creatorId ? `<span class="px-1.5 py-0.5 rounded bg-[#C83E2B] text-[9px] font-black uppercase text-white">CREATOR</span>` : ''}
+                      </div>
+                      ${this.user && this.user.id === r.user_id ? `<button onclick="app.deleteComment('${r.id}')" class="text-[10px] text-rose-400">Delete</button>` : ''}
+                    </div>
+                    ${renderBody(r)}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      setCommentSort(sort) {
+        this.commentSort = sort;
+        if (this.reader.open) this.refreshReaderCommentsOnly();
+        else this.renderMain();
+      },
+
+      toggleReplyBox(commentId) {
+        this.replyingToId = this.replyingToId === commentId ? null : commentId;
+        if (this.reader.open) this.refreshReaderCommentsOnly();
+        else this.renderMain();
+      },
+
+      async postComment(seriesId, chapterId, parentId, domPrefix) {
+        if (!this.user) {
+          this.openAuthModal('signin');
+          this.showToast('Sign in to post a comment!');
+          return;
+        }
+        const inputEl = parentId
+          ? document.getElementById(`replyInput_${parentId}`)
+          : document.getElementById(`cmtInput_${domPrefix}`);
+        const spoilerEl = parentId ? null : document.getElementById(`cmtSpoiler_${domPrefix}`);
+        const body = (inputEl?.value || '').trim();
+        if (!body) return;
+        const isSpoiler = Boolean(spoilerEl?.checked);
+
+        if (this.mode === 'supabase') {
+          const { error } = await this.supabase.from('comments').insert({
+            series_id: seriesId,
+            chapter_id: chapterId || null,
+            parent_id: parentId || null,
+            user_id: this.user.id,
+            body,
+            is_spoiler: isSpoiler
+          });
+          if (error) {
+            this.showToast(error.message, 'error');
+            return;
+          }
+          await this.fetchSupabaseCatalog();
+        } else {
+          this.comments.push({
+            id: 'cmt-' + Date.now(),
+            series_id: seriesId,
+            chapter_id: chapterId || null,
+            parent_id: parentId || null,
+            user_id: this.user.id,
+            author_name: this.user.display_name,
+            body,
+            is_spoiler: isSpoiler,
+            likes: [],
+            created_at: new Date().toISOString()
+          });
+          this.persistDemoState();
+        }
+
+        this.replyingToId = null;
+        this.showToast('Comment posted!');
+        if (this.reader.open) this.refreshReaderCommentsOnly();
+        else this.renderMain();
+      },
+
+      async toggleCommentLike(commentId) {
+        if (!this.user) {
+          this.openAuthModal('signin');
+          return;
+        }
+        const c = this.comments.find(x => x.id === commentId);
+        if (!c) return;
+        c.likes = c.likes || [];
+        const has = c.likes.includes(this.user.id);
+
+        if (this.mode === 'supabase') {
+          if (has) {
+            await this.supabase.from('comment_likes').delete().match({ comment_id: commentId, user_id: this.user.id });
+          } else {
+            await this.supabase.from('comment_likes').insert({ comment_id: commentId, user_id: this.user.id });
+          }
+          await this.fetchSupabaseCatalog();
+        } else {
+          if (has) c.likes = c.likes.filter(id => id !== this.user.id);
+          else c.likes.push(this.user.id);
+          this.persistDemoState();
+        }
+
+        if (this.reader.open) this.refreshReaderCommentsOnly();
+        else this.renderMain();
+      },
+
+      async deleteComment(commentId) {
+        if (this.mode === 'supabase') {
+          await this.supabase.from('comments').delete().eq('id', commentId);
+          await this.fetchSupabaseCatalog();
+        } else {
+          this.comments = this.comments.filter(c => c.id !== commentId && c.parent_id !== commentId);
+          this.persistDemoState();
+        }
+        this.showToast('Comment deleted');
+        if (this.reader.open) this.refreshReaderCommentsOnly();
+        else this.renderMain();
+      },
+
+      // =======================================================================
+      // AUTHENTIC DIRECTIONAL MULTI-MODE READER (MANGA RTL, COMIC LTR, WEBTOON ↓)
+      // =======================================================================
+      startReadingSeries(seriesId) {
+        const s = this.seriesList.find(x => x.id === seriesId);
+        if (!s || !(s.chapters || []).length) {
+          this.showToast('No chapters available yet.', 'error');
+          return;
+        }
+        // Resume most recent chapter or first chapter
+        let targetChap = s.chapters[0];
+        let startPage = 1;
+        for (const ch of s.chapters) {
+          const p = this.progressMap[ch.id];
+          if (p && !p.is_completed) {
+            targetChap = ch;
+            startPage = p.last_page_read || 1;
+            break;
+          }
+        }
+        this.openReader(s.id, targetChap.id, startPage);
+      },
+
+      openReader(seriesId, chapterId, startPage = 1) {
+        const s = this.seriesList.find(x => x.id === seriesId);
+        const ch = s?.chapters?.find(c => c.id === chapterId);
+        if (!s || !ch) return;
+
+        this.reader.open = true;
+        this.reader.seriesId = seriesId;
+        this.reader.chapterId = chapterId;
+        this.reader.direction = s.reading_direction || ArtGenerator.formatMeta(s.format).defaultDir;
+        this.reader.currentPage = Math.max(1, Math.min(startPage, (ch.pages || []).length || 1));
+        this.reader.commentsDrawerOpen = false;
+
+        const overlay = document.getElementById('readerOverlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        this.renderReaderOverlay();
+        setTimeout(() => this.scrollToReaderPage(this.reader.currentPage, false), 40);
+        this.saveReadingProgress(chapterId, this.reader.currentPage, (ch.pages || []).length);
+      },
+
+      closeReader() {
+        this.reader.open = false;
+        const overlay = document.getElementById('readerOverlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        document.body.style.overflow = '';
+        this.renderMain();
+      },
+
+      buildReaderSlides(pages) {
+        if (this.reader.direction === 'vertical' || !this.reader.spread) {
+          return pages.map(p => ({ pages: [p], startPage: p.page_number, endPage: p.page_number }));
+        }
+        const slides = [];
+        for (let i = 0; i < pages.length; i += 2) {
+          const pair = pages.slice(i, i + 2);
+          slides.push({
+            pages: pair,
+            startPage: pair[0].page_number,
+            endPage: pair[pair.length - 1].page_number
+          });
+        }
+        return slides;
+      },
+
+      renderReaderOverlay() {
+        const overlay = document.getElementById('readerOverlay');
+        const s = this.seriesList.find(x => x.id === this.reader.seriesId);
+        const chIdx = (s?.chapters || []).findIndex(c => c.id === this.reader.chapterId);
+        const ch = s?.chapters?.[chIdx];
+        if (!s || !ch) return;
+
+        const pages = ch.pages || [];
+        const nextChap = s.chapters[chIdx + 1] || null;
+        const prevChap = s.chapters[chIdx - 1] || null;
+        const chapCommentsCount = this.comments.filter(c => c.series_id === s.id && c.chapter_id === ch.id).length;
+        const dir = this.reader.direction;
+        const isVert = dir === 'vertical';
+        const slides = this.buildReaderSlides(pages);
+
+        const endCardHTML = `
+          <div class="max-w-md w-full mx-auto my-8 p-6 rounded-2xl bg-[#1F130C] border-2 border-amber-600/70 text-center space-y-4 shadow-2xl" dir="ltr">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-amber-300">✦ End of Chapter ${ch.chapter_number}</p>
+            <h3 class="font-carved text-2xl font-bold text-[#F2C97D]">${ArtGenerator.escapeXml(s.title)}</h3>
+            <div class="flex justify-center">${this.renderStarsWidget(s.id, 'text-xl')}</div>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+              ${nextChap
+                ? `<button onclick="app.openReader('${s.id}', '${nextChap.id}', 1)" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#C83E2B] text-white">Next: Ch. ${nextChap.chapter_number} →</button>`
+                : `<span class="px-4 py-2 rounded-xl text-xs font-bold bg-black/40 text-[#C7AD8F]">You're caught up!</span>`
+              }
+              <button onclick="app.toggleReaderCommentsDrawer()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-900/60 border border-amber-500/60 text-[#F2C97D]">
+                💬 Chapter Comments (${chapCommentsCount})
+              </button>
+              <button onclick="app.closeReader()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-800 text-stone-200">Exit Reader</button>
+            </div>
+          </div>
+        `;
+
+        overlay.innerHTML = `
+          <!-- Reader Top Toolbar -->
+          <div class="px-4 py-2.5 bg-[#180E08] border-b border-amber-900/50 flex flex-wrap items-center justify-between gap-2 text-xs z-20">
+            <div class="flex items-center gap-2.5">
+              <button onclick="app.closeReader()" class="px-3 py-1.5 rounded-lg font-bold bg-[#2A1A10] hover:bg-amber-900/50 text-[#F2C97D]">✕ Exit</button>
+              <div>
+                <p class="font-bold text-sm text-[#FBF3E4] truncate max-w-[200px] sm:max-w-xs">${ArtGenerator.escapeXml(s.title)}</p>
+              </div>
+              <select onchange="app.openReader('${s.id}', this.value, 1)"
+                      class="bg-[#2A1A10] border border-amber-800/60 rounded-lg px-2.5 py-1 text-xs font-bold text-amber-200">
+                ${s.chapters.map(c => `<option value="${c.id}" ${c.id === ch.id ? 'selected' : ''}>Ch. ${c.chapter_number}${c.title ? `: ${ArtGenerator.escapeXml(c.title)}` : ''}</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- Directional Mode & Layout Controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="app.setReaderDirection('rtl')"
+                class="px-2.5 py-1.5 rounded-lg font-extrabold ${dir === 'rtl' ? 'bg-[#C83E2B] text-white' : 'bg-[#2A1A10] text-[#C7AD8F]'}">
+                Manga RTL ←
+              </button>
+              <button onclick="app.setReaderDirection('ltr')"
+                class="px-2.5 py-1.5 rounded-lg font-extrabold ${dir === 'ltr' ? 'bg-[#283B73] text-white' : 'bg-[#2A1A10] text-[#C7AD8F]'}">
+                Comic LTR →
+              </button>
+              <button onclick="app.setReaderDirection('vertical')"
+                class="px-2.5 py-1.5 rounded-lg font-extrabold ${dir === 'vertical' ? 'bg-[#2E7D47] text-white' : 'bg-[#2A1A10] text-[#C7AD8F]'}">
+                Webtoon ↓
+              </button>
+
+              ${!isVert ? `
+                <button onclick="app.toggleReaderSpread()" class="px-2.5 py-1.5 rounded-lg font-bold bg-[#2A1A10] border border-amber-900/50 text-amber-200">
+                  ${this.reader.spread ? '2-Page Spread' : 'Single Page'}
+                </button>
+                <button onclick="app.toggleReaderSnap()" class="px-2.5 py-1.5 rounded-lg font-bold bg-[#2A1A10] border border-amber-900/50 text-amber-200">
+                  ${this.reader.snap ? 'Snap: On' : 'Free Scroll'}
+                </button>
+              ` : `
+                <button onclick="app.toggleReaderSeamless()" class="px-2.5 py-1.5 rounded-lg font-bold bg-[#2A1A10] border border-amber-900/50 text-amber-200">
+                  ${this.reader.seamless ? 'Gap: Seamless 0px' : 'Gap: Spaced'}
+                </button>
+              `}
+
+              <div class="flex items-center bg-[#2A1A10] rounded-lg border border-amber-900/50 px-1.5">
+                <button onclick="app.adjustZoom(-15)" class="px-1.5 py-1 font-extrabold text-amber-300">−</button>
+                <span class="px-1.5 font-bold text-[11px]">${this.reader.zoom}%</span>
+                <button onclick="app.adjustZoom(15)" class="px-1.5 py-1 font-extrabold text-amber-300">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Directional Scroll Viewport -->
+          <div class="relative flex-1 overflow-hidden bg-[#0D0704]">
+            ${isVert ? `
+              <!-- WEBTOON TOP-TO-BOTTOM CONTINUOUS VERTICAL SCROLL -->
+              <div id="readerTrack" class="reader-track-vertical py-4 ${this.reader.seamless ? 'gap-0' : 'gap-5'}">
+                ${pages.map(p => `
+                  <div class="reader-page-node flex justify-center w-full" data-page="${p.page_number}">
+                    <img src="${p.image_url}" alt="Page ${p.page_number}"
+                         style="width: ${Math.round(680 * (this.reader.zoom / 100))}px; max-width: 98vw;"
+                         class="block select-none shadow-2xl"/>
+                  </div>
+                `).join('')}
+                ${endCardHTML}
+                <!-- Inline Collapsible Bottom Discussion for Webtoon Vertical Mode -->
+                <div class="max-w-2xl w-full mx-auto px-4 pb-12" dir="ltr">
+                  <div class="rounded-2xl bg-[#1F130C] border border-amber-800/60 overflow-hidden">
+                    <button onclick="app.toggleReaderCommentsDrawer()"
+                            class="w-full px-5 py-3.5 flex items-center justify-between bg-[#26170E] text-left">
+                      <span class="font-carved font-bold text-base text-[#F2C97D]">💬 Chapter ${ch.chapter_number} Comments (${chapCommentsCount})</span>
+                      <span class="text-xs text-amber-200 font-bold">Open Drawer ▲</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <!-- MANGA (dir="rtl" Right-to-Left) OR COMIC (dir="ltr" Left-to-Right) HORIZONTAL SCROLL -->
+              <div id="readerTrack" dir="${dir}"
+                   class="reader-track-horizontal ${this.reader.snap ? 'snap-on' : ''}">
+                ${slides.map((sl, idx) => `
+                  <div class="reader-slide reader-page-node" data-page="${sl.startPage}" data-slide="${idx}">
+                    <div class="flex items-center justify-center gap-2 h-full" dir="${dir}">
+                      ${sl.pages.map(p => `
+                        <img src="${p.image_url}" alt="Page ${p.page_number}"
+                             style="max-height: ${Math.round(82 * (this.reader.zoom / 100))}vh; max-width: ${this.reader.spread ? '47vw' : '94vw'};"
+                             class="object-contain rounded shadow-2xl select-none"/>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+                <div class="reader-slide" data-page="${pages.length}">
+                  ${endCardHTML}
+                </div>
+              </div>
+              <!-- Subtle Directional Edge Click Zones -->
+              <button onclick="app.readerEdgeClick('left')" title="${dir === 'rtl' ? 'Next Page ←' : 'Previous Page ←'}"
+                      class="hidden md:flex fixed left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-16 rounded-xl bg-black/50 hover:bg-black/80 border border-amber-800/40 items-center justify-center text-amber-200 font-black">
+                ←
+              </button>
+              <button onclick="app.readerEdgeClick('right')" title="${dir === 'rtl' ? 'Previous Page →' : 'Next Page →'}"
+                      class="hidden md:flex fixed right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-16 rounded-xl bg-black/50 hover:bg-black/80 border border-amber-800/40 items-center justify-center text-amber-200 font-black">
+                →
+              </button>
+            `}
+          </div>
+
+          <!-- Collapsible Bottom Reader Comment Drawer -->
+          <div id="readerCommentsDrawer"
+               class="bg-[#1A100A] border-t-2 border-amber-700/70 transition-all duration-300 overflow-y-auto ${this.reader.commentsDrawerOpen ? 'max-h-[52vh] p-5' : 'max-h-0 p-0 border-t-0'}">
+            ${this.reader.commentsDrawerOpen ? `
+              <div class="max-w-3xl mx-auto space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-carved text-lg font-bold text-[#F2C97D]">💬 Chapter ${ch.chapter_number} Discussion</h3>
+                  <button onclick="app.toggleReaderCommentsDrawer()" class="px-3 py-1 rounded-lg text-xs font-bold bg-stone-800 text-amber-200">Collapse ▼</button>
+                </div>
+                <div id="readerCommentsInner">
+                  ${this.renderCommentsBlockHTML(s.id, ch.id, s.creator_id)}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Reader Bottom Scrubber & Chapter Bar -->
+          <div class="px-4 py-2.5 bg-[#180E08] border-t border-amber-900/50 flex flex-wrap items-center justify-between gap-3 text-xs z-20">
+            <div class="flex items-center gap-2">
+              ${prevChap ? `<button onclick="app.openReader('${s.id}', '${prevChap.id}', 1)" class="px-2.5 py-1 rounded-lg bg-[#2A1A10] text-amber-200 font-bold">Prev Ch.</button>` : ''}
+              <span id="readerPageBadge" class="px-3 py-1 rounded-lg bg-black/60 border border-amber-800/50 font-extrabold text-[#F2C97D]">
+                Page ${this.reader.currentPage} / ${pages.length}
+              </span>
+              <span class="hidden sm:inline text-[#C7AD8F]">
+                ${dir === 'rtl' ? 'Scroll / Wheel advances Right → Left (←)' : (dir === 'vertical' ? 'Scroll Top → Bottom (↓)' : 'Scroll / Wheel advances Left → Right (→)')}
+              </span>
+            </div>
+
+            <div class="flex-1 max-w-xs mx-2 flex items-center gap-2">
+              <input id="readerScrubber" type="range" min="1" max="${Math.max(1, pages.length)}" value="${this.reader.currentPage}"
+                     dir="${dir === 'rtl' ? 'rtl' : 'ltr'}"
+                     oninput="app.scrollToReaderPage(Number(this.value), true)"
+                     class="w-full accent-[#C83E2B] cursor-pointer"/>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="readerCommentsBtn" onclick="app.toggleReaderCommentsDrawer()"
+                      class="px-3 py-1.5 rounded-xl font-extrabold border ${this.reader.commentsDrawerOpen ? 'bg-[#C83E2B] text-white border-amber-300' : 'bg-[#2A1A10] text-[#F2C97D] border-amber-700/60'}">
+                💬 Comments (${chapCommentsCount}) ${this.reader.commentsDrawerOpen ? '▼' : '▲'}
+              </button>
+              ${nextChap ? `<button onclick="app.openReader('${s.id}', '${nextChap.id}', 1)" class="px-3 py-1.5 rounded-xl bg-[#C83E2B] text-white font-extrabold">Next Ch. →</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        this.attachReaderTrackListeners(ch);
+      },
+
+      refreshReaderCommentsOnly() {
+        const s = this.seriesList.find(x => x.id === this.reader.seriesId);
+        const ch = s?.chapters?.find(c => c.id === this.reader.chapterId);
+        if (!s || !ch) return;
+        const inner = document.getElementById('readerCommentsInner');
+        if (inner) inner.innerHTML = this.renderCommentsBlockHTML(s.id, ch.id, s.creator_id);
+        const btn = document.getElementById('readerCommentsBtn');
+        const count = this.comments.filter(c => c.series_id === s.id && c.chapter_id === ch.id).length;
+        if (btn) btn.innerHTML = `💬 Comments (${count}) ${this.reader.commentsDrawerOpen ? '▼' : '▲'}`;
+      },
+
+      toggleReaderCommentsDrawer() {
+        this.reader.commentsDrawerOpen = !this.reader.commentsDrawerOpen;
+        const keepPage = this.reader.currentPage;
+        this.renderReaderOverlay();
+        setTimeout(() => this.scrollToReaderPage(keepPage, false), 20);
+      },
+
+      attachReaderTrackListeners(ch) {
+        const track = document.getElementById('readerTrack');
+        if (!track) return;
+        const totalPages = (ch.pages || []).length;
+
+        // Translate vertical mouse wheel to directional horizontal scrolling in RTL & LTR modes
+        if (this.reader.direction !== 'vertical') {
+          track.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              e.preventDefault();
+              if (this.reader.direction === 'rtl') {
+                track.scrollLeft -= e.deltaY * 1.15;
+              } else {
+                track.scrollLeft += e.deltaY * 1.15;
+              }
+            }
+          }, { passive: false });
+        }
+
+        // Live centered page detection
+        let scrollTimer = null;
+        track.addEventListener('scroll', () => {
+          if (scrollTimer) clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            const rect = track.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            let bestPage = this.reader.currentPage;
+            let bestDist = Infinity;
+
+            track.querySelectorAll('.reader-page-node').forEach(node => {
+              const nr = node.getBoundingClientRect();
+              const dist = this.reader.direction === 'vertical'
+                ? Math.abs((nr.top + nr.height / 2) - cy)
+                : Math.abs((nr.left + nr.width / 2) - cx);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestPage = Number(node.dataset.page || 1);
+              }
+            });
+
+            if (bestPage !== this.reader.currentPage) {
+              this.reader.currentPage = bestPage;
+              const badge = document.getElementById('readerPageBadge');
+              if (badge) badge.textContent = `Page ${bestPage} / ${totalPages}`;
+              const scrub = document.getElementById('readerScrubber');
+              if (scrub) scrub.value = String(bestPage);
+              this.saveReadingProgress(ch.id, bestPage, totalPages);
+            }
+          }, 80);
+        });
+      },
+
+      scrollToReaderPage(pageNum, smooth = true) {
+        const track = document.getElementById('readerTrack');
+        if (!track) return;
+        const nodes = Array.from(track.querySelectorAll('.reader-page-node'));
+        let target = nodes.find(n => Number(n.dataset.page) === pageNum) || nodes[0];
+        if (!target && nodes.length) target = nodes[nodes.length - 1];
+        if (this.reader.spread && this.reader.direction !== 'vertical') {
+          target = nodes.find(n => {
+            const p = Number(n.dataset.page);
+            return pageNum === p || pageNum === p + 1;
+          }) || target;
+        }
+        if (target) {
+          target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start', inline: 'center' });
+          this.reader.currentPage = pageNum;
+        }
+      },
+
+      readerStep(delta) {
+        const s = this.seriesList.find(x => x.id === this.reader.seriesId);
+        const ch = s?.chapters?.find(c => c.id === this.reader.chapterId);
+        if (!ch) return;
+        const step = (this.reader.spread && this.reader.direction !== 'vertical') ? 2 : 1;
+        const next = Math.max(1, Math.min((ch.pages || []).length, this.reader.currentPage + delta * step));
+        this.scrollToReaderPage(next, true);
+      },
+
+      readerEdgeClick(side) {
+        if (this.reader.direction === 'rtl') {
+          this.readerStep(side === 'left' ? 1 : -1);
+        } else {
+          this.readerStep(side === 'right' ? 1 : -1);
+        }
+      },
+
+      setReaderDirection(dir) {
+        this.reader.direction = dir;
+        const keep = this.reader.currentPage;
+        this.renderReaderOverlay();
+        setTimeout(() => this.scrollToReaderPage(keep, false), 30);
+      },
+
+      toggleReaderSpread() {
+        this.reader.spread = !this.reader.spread;
+        this.renderReaderOverlay();
+      },
+
+      toggleReaderSnap() {
+        this.reader.snap = !this.reader.snap;
+        this.renderReaderOverlay();
+      },
+
+      toggleReaderSeamless() {
+        this.reader.seamless = !this.reader.seamless;
+        this.renderReaderOverlay();
+      },
+
+      adjustZoom(delta) {
+        this.reader.zoom = Math.max(50, Math.min(200, this.reader.zoom + delta));
+        const keep = this.reader.currentPage;
+        this.renderReaderOverlay();
+        setTimeout(() => this.scrollToReaderPage(keep, false), 20);
+      },
+
+      async saveReadingProgress(chapterId, pageNum, totalPages) {
+        const isCompleted = pageNum >= totalPages;
+        const entry = {
+          last_page_read: pageNum,
+          is_completed: isCompleted || Boolean(this.progressMap[chapterId]?.is_completed),
+          updated_at: new Date().toISOString()
+        };
+        this.progressMap[chapterId] = entry;
+
+        if (!this.user) return;
+        if (this.mode === 'supabase') {
+          await this.supabase.from('reading_progress').upsert({
+            user_id: this.user.id,
+            chapter_id: chapterId,
+            last_page_read: entry.last_page_read,
+            is_completed: entry.is_completed,
+            updated_at: entry.updated_at
+          });
+        } else {
+          this.persistDemoState();
+        }
+      },
+
+      async toggleChapterRead(chapterId, totalPages) {
+        const cur = this.progressMap[chapterId];
+        const nextDone = !cur?.is_completed;
+        this.progressMap[chapterId] = {
+          last_page_read: nextDone ? totalPages : 1,
+          is_completed: nextDone,
+          updated_at: new Date().toISOString()
+        };
+        if (this.user) {
+          if (this.mode === 'supabase') {
+            await this.supabase.from('reading_progress').upsert({
+              user_id: this.user.id,
+              chapter_id: chapterId,
+              last_page_read: this.progressMap[chapterId].last_page_read,
+              is_completed: nextDone,
+              updated_at: this.progressMap[chapterId].updated_at
+            });
+          } else {
+            this.persistDemoState();
+          }
+        }
+        this.renderMain();
+      },
+
+      // =======================================================================
+      // 3-STEP READER TASTE & STORY ONBOARDING QUIZ MODAL
+      // =======================================================================
+      openTasteQuiz() {
+        const cur = this.getActiveTastePreferences();
+        this.quizStep = 1;
+        this.quizFormats = Array.isArray(cur.formats) && cur.formats.length ? [...cur.formats] : ['manga', 'webtoon'];
+        this.quizGenres = Array.isArray(cur.genres) && cur.genres.length ? [...cur.genres] : ['Fantasy', 'Action/Adventure', 'Romance'];
+        this.quizVibe = cur.vibe || 'mythic';
+        this.renderTasteQuizModal();
+      },
+
+      renderTasteQuizModal() {
+        const allGenres = this.getAllGenres();
+        let stepHTML = '';
+
+        if (this.quizStep === 1) {
+          const fmts = [
+            { id: 'manga', title: 'Manga (Right-to-Left ←)', desc: 'Dynamic panel pacing & authentic RTL horizontal page flow', color: '#C83E2B' },
+            { id: 'webtoon', title: 'Webtoon (Vertical Scroll ↓)', desc: 'Continuous full-color vertical strip stories made for scrolling', color: '#2E7D47' },
+            { id: 'comic', title: 'Comic (Left-to-Right →)', desc: 'Graphic novels, superhero sagas & classic LTR comic spreads', color: '#283B73' }
+          ];
+          stepHTML = `
+            <div class="space-y-3">
+              <p class="text-sm font-bold text-[#FBF3E4]">1. Which reading formats do you usually enjoy? <span class="text-xs text-[#C7AD8F]">(Pick one or more)</span></p>
+              <div class="grid grid-cols-1 gap-2.5">
+                ${fmts.map(f => {
+                  const on = this.quizFormats.includes(f.id);
+                  return `
+                    <button onclick="app.toggleQuizFormat('${f.id}')"
+                      class="p-3.5 rounded-xl border text-left transition flex items-center justify-between ${on ? 'border-[#F2C97D] bg-amber-950/50' : 'border-amber-900/50 bg-black/30 hover:border-amber-700'}">
+                      <div>
+                        <p class="font-extrabold text-sm text-[#F2C97D]">${f.title}</p>
+                        <p class="text-xs text-[#C7AD8F]">${f.desc}</p>
+                      </div>
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${on ? 'bg-[#C83E2B] text-white' : 'bg-stone-800 text-stone-500'}">✓</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (this.quizStep === 2) {
+          stepHTML = `
+            <div class="space-y-3">
+              <p class="text-sm font-bold text-[#FBF3E4]">2. Pick your favorite genres <span class="text-xs text-[#C7AD8F]">(${this.quizGenres.length} selected)</span></p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
+                ${allGenres.map(g => {
+                  const on = this.quizGenres.includes(g);
+                  return `
+                    <button onclick="app.toggleQuizGenre('${g.replace(/'/g, "\\'")}')"
+                      class="px-3 py-2 rounded-xl text-xs font-bold border text-left truncate transition ${on ? 'bg-[#C83E2B] text-white border-amber-300' : 'bg-black/35 text-[#C7AD8F] border-amber-900/50 hover:border-amber-600'}">
+                      ${on ? '✦ ' : ''}${ArtGenerator.escapeXml(g)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          const vibes = [
+            { id: 'mythic', title: '⚡ High-Stakes Mythic Battles & Powers', desc: 'Epic showdowns, gods, superheroes & unstoppable action' },
+            { id: 'lush', title: '🌺 Deep Emotion, Romance & Rich Worlds', desc: 'Character-driven drama, historical depth & heartfelt bonds' },
+            { id: 'intrigue', title: '🕵🏾 Crossroads Mystery, Noir & Psychological Twists', desc: 'Supernatural investigations, suspense & high-tension thrillers' },
+            { id: 'futurist', title: '🚀 Bold Sci-Fi, Mecha & New Worlds', desc: 'Afrofuturist cities, cyber-forges, isekai & cosmic adventure' }
+          ];
+          stepHTML = `
+            <div class="space-y-3">
+              <p class="text-sm font-bold text-[#FBF3E4]">3. What kind of story vibe pulls you in most right now?</p>
+              <div class="grid grid-cols-1 gap-2.5">
+                ${vibes.map(v => {
+                  const on = this.quizVibe === v.id;
+                  return `
+                    <button onclick="app.setQuizVibe('${v.id}')"
+                      class="p-3.5 rounded-xl border text-left transition ${on ? 'border-[#F2C97D] bg-amber-950/60' : 'border-amber-900/50 bg-black/30 hover:border-amber-700'}">
+                      <p class="font-extrabold text-sm text-[#F2C97D]">${v.title}</p>
+                      <p class="text-xs text-[#C7AD8F]">${v.desc}</p>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        this.showModal(`
+          <div class="w-full max-w-xl rounded-2xl bg-[#1F130C] border-2 border-amber-600/70 shadow-2xl overflow-hidden">
+            ${ArtGenerator.friezeBannerSVG()}
+            <div class="p-6 space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Step ${this.quizStep} of 3 • Reader Onboarding</span>
+                  <h2 class="font-carved text-2xl font-bold text-[#F2C97D]">Personalize Your Story Pot</h2>
+                </div>
+                <button onclick="app.closeModal()" class="text-stone-400 hover:text-white text-lg">✕</button>
+              </div>
+
+              ${stepHTML}
+
+              <div class="flex items-center justify-between pt-3 border-t border-amber-900/50">
+                ${this.quizStep > 1
+                  ? `<button onclick="app.quizStep--; app.renderTasteQuizModal();" class="px-4 py-2 rounded-xl text-xs font-bold bg-black/40 text-[#C7AD8F]">← Back</button>`
+                  : `<button onclick="app.closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#C7AD8F]">Skip for now</button>`
+                }
+                ${this.quizStep < 3
+                  ? `<button onclick="app.quizStep++; app.renderTasteQuizModal();" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#C83E2B] text-white">Next Question →</button>`
+                  : `<button onclick="app.saveTasteQuiz()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#2E7D47] text-white shadow-lg">✦ Save & Show My Recommendations</button>`
+                }
+              </div>
+            </div>
+          </div>
+        `);
+      },
+
+      toggleQuizFormat(fmt) {
+        if (this.quizFormats.includes(fmt)) {
+          if (this.quizFormats.length > 1) this.quizFormats = this.quizFormats.filter(x => x !== fmt);
+        } else {
+          this.quizFormats.push(fmt);
+        }
+        this.renderTasteQuizModal();
+      },
+
+      toggleQuizGenre(g) {
+        if (this.quizGenres.includes(g)) this.quizGenres = this.quizGenres.filter(x => x !== g);
+        else this.quizGenres.push(g);
+        this.renderTasteQuizModal();
+      },
+
+      setQuizVibe(v) {
+        this.quizVibe = v;
+        this.renderTasteQuizModal();
+      },
+
+      async saveTasteQuiz() {
+        const prefs = {
+          formats: this.quizFormats,
+          genres: this.quizGenres,
+          vibe: this.quizVibe,
+          updated_at: new Date().toISOString()
+        };
+
+        if (this.user) {
+          this.user.taste_preferences = prefs;
+          if (this.mode === 'supabase') {
+            await this.supabase.from('profiles').update({ taste_preferences: prefs }).eq('id', this.user.id);
+          } else {
+            const idx = this.demoUsers.findIndex(u => u.id === this.user.id);
+            if (idx >= 0) this.demoUsers[idx].taste_preferences = prefs;
+            this.persistDemoState();
+          }
+        } else {
+          localStorage.setItem(STORAGE_KEYS.GUEST_TASTE, JSON.stringify(prefs));
+        }
+
+        this.closeModal();
+        this.view = 'home';
+        this.renderMain();
+        this.showToast("Homepage tailored to your reading taste!");
+      },
+
+      // =======================================================================
+      // AUTHENTICATION & SIGN-UP MODAL
+      // =======================================================================
+      openAuthModal(tab = 'signin') {
+        this.showModal(`
+          <div class="w-full max-w-md rounded-2xl bg-[#1F130C] border-2 border-amber-700/70 shadow-2xl overflow-hidden">
+            ${ArtGenerator.friezeBannerSVG()}
+            <div class="p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-carved text-2xl font-bold text-[#F2C97D]">${tab === 'signin' ? 'Welcome Back' : "Join Anasi's Pot"}</h2>
+                <button onclick="app.closeModal()" class="text-stone-400 hover:text-white">✕</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/40">
+                <button onclick="app.openAuthModal('signin')" class="py-2 rounded-lg text-xs font-extrabold ${tab === 'signin' ? 'bg-[#C83E2B] text-white' : 'text-[#C7AD8F]'}">Sign In</button>
+                <button onclick="app.openAuthModal('signup')" class="py-2 rounded-lg text-xs font-extrabold ${tab === 'signup' ? 'bg-[#C83E2B] text-white' : 'text-[#C7AD8F]'}">Create Account</button>
+              </div>
+
+              <form onsubmit="app.submitAuthForm(event, '${tab}')" class="space-y-3 text-xs">
+                ${tab === 'signup' ? `
+                  <div>
+                    <label class="block font-bold text-amber-200 mb-1">Username / Griot Handle</label>
+                    <input id="authUsername" required minlength="3" placeholder="e.g. kofi_reads"
+                           class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                  </div>
+                ` : ''}
+                <div>
+                  <label class="block font-bold text-amber-200 mb-1">Email</label>
+                  <input id="authEmail" type="email" required placeholder="you@example.com"
+                         class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                </div>
+                <div>
+                  <label class="block font-bold text-amber-200 mb-1">Password</label>
+                  <input id="authPassword" type="password" required minlength="6" placeholder="••••••••"
+                         class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                </div>
+                ${tab === 'signup' ? `
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-black/35 border border-amber-800/50 cursor-pointer">
+                    <input id="authCreatorRole" type="checkbox" class="mt-0.5 accent-[#C83E2B]"/>
+                    <span>
+                      <strong class="text-amber-200 block">Enable Creator Studio Role</strong>
+                      <span class="text-[#C7AD8F]">Publish series, upload chapters & add custom genres. (Leave unchecked for Reader Taste Onboarding!)</span>
+                    </span>
+                  </label>
+                ` : ''}
+                <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-extrabold bg-[#C83E2B] text-white shadow-lg">
+                  ${tab === 'signin' ? 'Sign In' : 'Create Account'}
+                </button>
+              </form>
+
+              ${this.mode === 'supabase' ? `
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-amber-900/40 text-xs">
+                  <button onclick="app.oauthLogin('google')" class="py-2 rounded-xl bg-black/40 border border-amber-800/50 font-bold text-amber-100">Continue with Google</button>
+                  <button onclick="app.oauthLogin('discord')" class="py-2 rounded-xl bg-black/40 border border-amber-800/50 font-bold text-amber-100">Continue with Discord</button>
+                </div>
+              ` : `
+                <div class="pt-3 border-t border-amber-900/40 space-y-2 text-xs">
+                  <p class="text-[#C7AD8F] font-semibold">Instant Demo Accounts (One-Click):</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="app.switchDemoAccount('demo-reader-amara'); app.closeModal();" class="py-2 px-3 rounded-xl bg-[#2E7D47] text-white font-bold">Amara (Reader)</button>
+                    <button onclick="app.switchDemoAccount('demo-creator-chidi'); app.closeModal();" class="py-2 px-3 rounded-xl bg-amber-700 text-white font-bold">Chidi (Creator)</button>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        `);
+      },
+
+      async submitAuthForm(ev, tab) {
+        ev.preventDefault();
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const username = document.getElementById('authUsername')?.value?.trim() || email.split('@')[0];
+        const wantCreator = Boolean(document.getElementById('authCreatorRole')?.checked);
+
+        if (this.mode === 'supabase') {
+          if (tab === 'signup') {
+            const { data, error } = await this.supabase.auth.signUp({
+              email,
+              password,
+              options: { data: { username, display_name: username, want_creator: String(wantCreator) } }
+            });
+            if (error) return this.showToast(error.message, 'error');
+            this.closeModal();
+            this.showToast('Account created! Check email if confirmation is enabled.');
+            if (data?.user && !wantCreator) setTimeout(() => this.openTasteQuiz(), 350);
+          } else {
+            const { error } = await this.supabase.auth.signInWithPassword({ email, password });
+            if (error) return this.showToast(error.message, 'error');
+            this.closeModal();
+            this.showToast('Signed in!');
+          }
+          return;
+        }
+
+        // Local Demo Mode Sign-Up / Sign-In
+        if (tab === 'signup') {
+          const newUser = {
+            id: 'demo-user-' + Date.now(),
+            username: username.toLowerCase().replace(/\s+/g, '_'),
+            display_name: username,
+            email,
+            role: wantCreator ? 'creator' : 'reader',
+            taste_preferences: {}
+          };
+          this.demoUsers.push(newUser);
+          this.user = newUser;
+          this.progressMap = {};
+          this.bookmarks = new Set();
+          this.persistDemoState();
+          this.closeModal();
+          this.updateNavbar();
+          this.renderMain();
+          this.showToast(`Welcome to Anasi's Pot, ${newUser.display_name}!`);
+          // Automatically launch 3-Step Reader Onboarding Quiz for new Readers!
+          if (!wantCreator) {
+            setTimeout(() => this.openTasteQuiz(), 250);
+          }
+        } else {
+          const found = this.demoUsers.find(u => u.email?.toLowerCase() === email.toLowerCase() || u.username?.toLowerCase() === email.split('@')[0].toLowerCase());
+          this.user = found || {
+            id: 'demo-user-' + Date.now(),
+            username: email.split('@')[0],
+            display_name: email.split('@')[0],
+            email,
+            role: 'reader',
+            taste_preferences: {}
+          };
+          if (!found) this.demoUsers.push(this.user);
+          this.loadDemoUserCollections();
+          this.persistDemoState();
+          this.closeModal();
+          this.updateNavbar();
+          this.renderMain();
+          this.showToast(`Signed in as ${this.user.display_name}`);
+        }
+      },
+
+      async oauthLogin(provider) {
+        if (!this.supabase) return;
+        await this.supabase.auth.signInWithOAuth({ provider });
+      },
+
+      switchDemoAccount(userId) {
+        const found = this.demoUsers.find(u => u.id === userId);
+        if (!found) return;
+        this.user = found;
+        this.profileMenuOpen = false;
+        this.loadDemoUserCollections();
+        this.persistDemoState();
+        this.updateNavbar();
+        this.renderMain();
+        this.showToast(`Switched to ${found.display_name} (${found.role})`);
+      },
+
+      async upgradeToCreator() {
+        if (!this.user) return;
+        if (this.mode === 'supabase') {
+          const { error } = await this.supabase.rpc('upgrade_to_creator');
+          if (error) return this.showToast(error.message, 'error');
+          this.user.role = 'creator';
+        } else {
+          this.user.role = 'creator';
+          const idx = this.demoUsers.findIndex(u => u.id === this.user.id);
+          if (idx >= 0) this.demoUsers[idx].role = 'creator';
+          this.persistDemoState();
+        }
+        this.profileMenuOpen = false;
+        this.updateNavbar();
+        this.showToast('Upgraded to Creator! You can now publish stories & custom genres.');
+        this.openStudioModal();
+      },
+
+      async signOut() {
+        if (this.mode === 'supabase' && this.supabase) {
+          await this.supabase.auth.signOut();
+        }
+        this.user = null;
+        this.progressMap = {};
+        this.bookmarks = new Set();
+        this.profileMenuOpen = false;
+        this.persistDemoState();
+        this.updateNavbar();
+        this.renderMain();
+        this.showToast('Signed out');
+      },
+
+      // =======================================================================
+      // CREATOR STUDIO MODAL (UPLOAD SERIES, CHAPTERS & ADD CUSTOM GENRES)
+      // =======================================================================
+      handlePublishClick() {
+        if (!this.user) {
+          this.openAuthModal('signup');
+          this.showToast('Create or sign into a Creator account to publish!');
+          return;
+        }
+        if (this.user.role !== 'creator' && this.user.role !== 'admin') {
+          this.showModal(`
+            <div class="w-full max-w-md rounded-2xl bg-[#1F130C] border-2 border-amber-700/70 p-6 space-y-4 text-center">
+              <h3 class="font-carved text-2xl font-bold text-[#F2C97D]">Activate Creator Studio</h3>
+              <p class="text-xs text-[#C7AD8F]">Your account is currently set to <strong>Reader</strong>. Upgrade to <strong>Creator</strong> in one click to publish Manga, Comics, Webtoons, and custom genres!</p>
+              <div class="flex justify-center gap-3">
+                <button onclick="app.closeModal(); app.upgradeToCreator();" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#C83E2B] text-white">⚡ Upgrade to Creator</button>
+                <button onclick="app.closeModal()" class="px-4 py-2.5 rounded-xl text-xs text-[#C7AD8F]">Cancel</button>
+              </div>
+            </div>
+          `);
+          return;
+        }
+        this.openStudioModal('new-series');
+      },
+
+      openStudioModal(tab = 'new-series', preselectSeriesId = null) {
+        this.studioTab = tab;
+        this.editingSeriesId = null;
+        this.selectedStudioGenres = ['Fantasy', 'Action/Adventure'];
+        this.pendingCoverDataUrl = null;
+        this.pendingCoverFile = null;
+        this.pendingPages = [];
+        this.renderStudioModal(preselectSeriesId);
+      },
+
+      openEditSeriesModal(seriesId) {
+        const s = this.seriesList.find(x => x.id === seriesId);
+        if (!s) return;
+        this.studioTab = 'new-series';
+        this.editingSeriesId = s.id;
+        this.selectedStudioGenres = [...(s.genres || [])];
+        this.pendingCoverDataUrl = s.cover_url;
+        this.pendingCoverFile = null;
+        this.pendingPages = [];
+        this.renderStudioModal(seriesId);
+      },
+
+      renderStudioModal(preselectSeriesId = null) {
+        const mySeries = this.seriesList.filter(s => this.user && s.creator_id === this.user.id);
+        const editing = this.editingSeriesId ? this.seriesList.find(s => s.id === this.editingSeriesId) : null;
+        const allGenres = this.getAllGenres();
+
+        this.showModal(`
+          <div class="w-full max-w-2xl rounded-2xl bg-[#1F130C] border-2 border-amber-600/70 shadow-2xl overflow-hidden my-6">
+            ${ArtGenerator.friezeBannerSVG()}
+            <div class="p-6 space-y-5 max-h-[84vh] overflow-y-auto">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Creator Studio</span>
+                  <h2 class="font-carved text-2xl font-bold text-[#F2C97D]">${editing ? 'Edit Series' : "Publish to Anasi's Pot"}</h2>
+                </div>
+                <button onclick="app.closeModal()" class="text-stone-400 hover:text-white text-lg">✕</button>
+              </div>
+
+              ${!editing ? `
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/40">
+                  <button onclick="app.studioTab='new-series'; app.renderStudioModal();" class="py-2 rounded-lg text-xs font-extrabold ${this.studioTab === 'new-series' ? 'bg-[#C83E2B] text-white' : 'text-[#C7AD8F]'}">1. New Series</button>
+                  <button onclick="app.studioTab='new-chapter'; app.renderStudioModal();" class="py-2 rounded-lg text-xs font-extrabold ${this.studioTab === 'new-chapter' ? 'bg-[#2E7D47] text-white' : 'text-[#C7AD8F]'}">2. Upload Chapter Pages</button>
+                </div>
+              ` : ''}
+
+              ${this.studioTab === 'new-series' ? `
+                <form onsubmit="app.submitSeriesForm(event)" class="space-y-4 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block font-bold text-amber-200 mb-1">Series Title *</label>
+                      <input id="stTitle" required value="${editing ? ArtGenerator.escapeXml(editing.title) : ''}"
+                             placeholder="e.g. Drums of Queen Amina"
+                             class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-amber-200 mb-1">Format & Reading Direction *</label>
+                      <select id="stFormat" class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]">
+                        <option value="manga" ${editing?.format === 'manga' ? 'selected' : ''}>Manga (Right-to-Left ←)</option>
+                        <option value="comic" ${editing?.format === 'comic' ? 'selected' : ''}>Comic (Left-to-Right →)</option>
+                        <option value="webtoon" ${editing?.format === 'webtoon' ? 'selected' : ''}>Webtoon (Top-to-Bottom ↓)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-amber-200 mb-1">Synopsis</label>
+                    <textarea id="stSynopsis" rows="3" placeholder="Tell readers what makes this world unforgettable..."
+                              class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl p-3 text-sm text-[#FBF3E4]">${editing ? ArtGenerator.escapeXml(editing.synopsis) : ''}</textarea>
+                  </div>
+
+                  <!-- Select Genres + Creator Custom Genre Adder -->
+                  <div class="space-y-2 p-3.5 rounded-xl bg-black/30 border border-amber-900/50">
+                    <div class="flex items-center justify-between">
+                      <label class="font-bold text-amber-200">Select Genres (${this.selectedStudioGenres.length} chosen)</label>
+                      <span class="text-[11px] text-[#C7AD8F]">Click chips to toggle</span>
+                    </div>
+                    <div id="studioGenreChips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto py-1">
+                      ${allGenres.map(g => {
+                        const on = this.selectedStudioGenres.some(x => x.toLowerCase() === g.toLowerCase());
+                        return `<button type="button" onclick="app.toggleStudioGenre('${g.replace(/'/g, "\\'")}')"
+                          class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${on ? 'bg-[#C83E2B] text-white border-amber-200' : 'bg-[#140C07] text-[#C7AD8F] border-amber-900/50 hover:border-amber-500'}">
+                          ${on ? '✓ ' : '+ '}${ArtGenerator.escapeXml(g)}
+                        </button>`;
+                      }).join('')}
+                    </div>
+
+                    <!-- Custom Genre Input for Signed-In Creators -->
+                    <div class="pt-2 border-t border-amber-900/40 flex flex-wrap items-center gap-2">
+                      <input id="customGenreInput" type="text" placeholder="Genre not listed? Add a custom genre (e.g. Afrofuturism, Folklore)..."
+                             class="flex-1 min-w-[200px] bg-[#140C07] border border-amber-800/60 rounded-lg px-3 py-1.5 text-xs text-[#FBF3E4]"/>
+                      <button type="button" onclick="app.addCreatorCustomGenre()"
+                              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-stone-950 hover:bg-amber-500">
+                        + Add Genre
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Cover Upload -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <div>
+                      <label class="block font-bold text-amber-200 mb-1">Cover Art (Optional — procedural Orisha tapestry generated if omitted)</label>
+                      <input type="file" accept="image/*" onchange="app.handleCoverFile(event)"
+                             class="w-full text-xs text-[#C7AD8F] file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amber-800 file:text-white file:font-bold"/>
+                    </div>
+                    <label class="flex items-center gap-2 pt-3 cursor-pointer">
+                      <input id="stPublished" type="checkbox" ${!editing || editing.is_published ? 'checked' : ''} class="accent-[#2E7D47]"/>
+                      <span class="font-bold text-amber-100">Publish publicly immediately (uncheck for Private Draft)</span>
+                    </label>
+                  </div>
+
+                  <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold bg-[#C83E2B] text-white shadow-lg">
+                    ${editing ? 'Save Series Changes' : 'Create Series'}
+                  </button>
+                </form>
+              ` : `
+                <!-- Upload Chapter Tab -->
+                <form onsubmit="app.submitChapterForm(event)" class="space-y-4 text-xs">
+                  ${mySeries.length ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="sm:col-span-1">
+                        <label class="block font-bold text-amber-200 mb-1">Select Series *</label>
+                        <select id="chSeriesId" class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]">
+                          ${mySeries.map(s => `<option value="${s.id}" ${s.id === preselectSeriesId ? 'selected' : ''}>${ArtGenerator.escapeXml(s.title)}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block font-bold text-amber-200 mb-1">Chapter Number *</label>
+                        <input id="chNumber" type="number" step="0.1" required value="1"
+                               class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                      </div>
+                      <div>
+                        <label class="block font-bold text-amber-200 mb-1">Chapter Title</label>
+                        <input id="chTitle" placeholder="e.g. Dawn Over Zaria"
+                               class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                      </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-black/35 border border-dashed border-amber-700/70 space-y-2">
+                      <label class="block font-bold text-amber-200">Batch Upload Chapter Pages (JPG, PNG, WebP — or leave empty to generate sample story pages)</label>
+                      <input type="file" accept="image/*" multiple onchange="app.handleChapterPageFiles(event)"
+                             class="w-full text-xs text-[#C7AD8F] file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-[#2E7D47] file:text-white file:font-bold"/>
+                      <div id="pendingPagesList" class="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-2">
+                        ${this.pendingPages.map((p, idx) => `
+                          <div class="relative rounded-lg overflow-hidden border border-amber-800/60 bg-black p-1 text-center">
+                            <img src="${p.dataUrl}" class="w-full h-20 object-cover rounded"/>
+                            <span class="text-[10px] font-bold text-amber-200">P.${idx + 1}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold bg-[#2E7D47] text-white shadow-lg">
+                      Publish Chapter
+                    </button>
+                  ` : `<p class="text-sm text-amber-200">Create your first Series in Tab 1 before uploading chapter pages!</p>`}
+                </form>
+              `}
+            </div>
+          </div>
+        `);
+      },
+
+      preserveStudioDraftInputs() {
+        this._draftTitle = document.getElementById('stTitle')?.value;
+        this._draftFormat = document.getElementById('stFormat')?.value;
+        this._draftSynopsis = document.getElementById('stSynopsis')?.value;
+        this._draftPub = document.getElementById('stPublished')?.checked;
+      },
+
+      restoreStudioDraftInputs() {
+        if (this._draftTitle !== undefined && document.getElementById('stTitle')) document.getElementById('stTitle').value = this._draftTitle;
+        if (this._draftFormat !== undefined && document.getElementById('stFormat')) document.getElementById('stFormat').value = this._draftFormat;
+        if (this._draftSynopsis !== undefined && document.getElementById('stSynopsis')) document.getElementById('stSynopsis').value = this._draftSynopsis;
+        if (this._draftPub !== undefined && document.getElementById('stPublished')) document.getElementById('stPublished').checked = this._draftPub;
+      },
+
+      toggleStudioGenre(g) {
+        this.preserveStudioDraftInputs();
+        const exists = this.selectedStudioGenres.some(x => x.toLowerCase() === g.toLowerCase());
+        if (exists) {
+          this.selectedStudioGenres = this.selectedStudioGenres.filter(x => x.toLowerCase() !== g.toLowerCase());
+        } else {
+          this.selectedStudioGenres.push(g);
+        }
+        this.renderStudioModal();
+        this.restoreStudioDraftInputs();
+      },
+
+      async addCreatorCustomGenre() {
+        const input = document.getElementById('customGenreInput');
+        const raw = (input?.value || '').trim();
+        if (raw.length < 2) {
+          this.showToast('Enter at least 2 characters for a custom genre', 'error');
+          return;
+        }
+        const formatted = raw.replace(/\b\w/g, c => c.toUpperCase());
+        this.preserveStudioDraftInputs();
+
+        const all = this.getAllGenres();
+        const existing = all.find(x => x.toLowerCase() === formatted.toLowerCase());
+        const finalName = existing || formatted;
+
+        if (!existing) {
+          this.customGenres.push(finalName);
+          this.saveLocalCustomGenres();
+          if (this.mode === 'supabase' && this.user) {
+            await this.supabase.from('custom_genres').insert({ name: finalName, created_by: this.user.id });
+          }
+        }
+        if (!this.selectedStudioGenres.some(x => x.toLowerCase() === finalName.toLowerCase())) {
+          this.selectedStudioGenres.push(finalName);
+        }
+
+        this.renderStudioModal();
+        this.restoreStudioDraftInputs();
+        this.showToast(`Added genre "${finalName}"!`);
+      },
+
+      handleCoverFile(ev) {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        this.pendingCoverFile = file;
+        const reader = new FileReader();
+        reader.onload = () => { this.pendingCoverDataUrl = reader.result; };
+        reader.readAsDataURL(file);
+      },
+
+      handleChapterPageFiles(ev) {
+        const files = Array.from(ev.target.files || []);
+        if (!files.length) return;
+        this.pendingPages = [];
+        let loaded = 0;
+        files.forEach((file, idx) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            this.pendingPages[idx] = { name: file.name, file, dataUrl: reader.result };
+            loaded++;
+            if (loaded === files.length) {
+              const box = document.getElementById('pendingPagesList');
+              if (box) {
+                box.innerHTML = this.pendingPages.map((p, i) => `
+                  <div class="rounded-lg overflow-hidden border border-amber-800/60 bg-black p-1 text-center">
+                    <img src="${p.dataUrl}" class="w-full h-20 object-cover rounded"/>
+                    <span class="text-[10px] font-bold text-amber-200">Page ${i + 1}</span>
+                  </div>
+                `).join('');
+              }
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      },
+
+      async submitSeriesForm(ev) {
+        ev.preventDefault();
+        const title = document.getElementById('stTitle').value.trim();
+        const format = document.getElementById('stFormat').value;
+        const synopsis = document.getElementById('stSynopsis').value.trim();
+        const isPublished = document.getElementById('stPublished').checked;
+        const meta = ArtGenerator.formatMeta(format);
+        const genres = this.selectedStudioGenres.length ? [...this.selectedStudioGenres] : ['Fantasy'];
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(100 + Math.random() * 900);
+
+        if (this.mode === 'supabase') {
+          if (this.editingSeriesId) {
+            let coverPath = undefined;
+            if (this.pendingCoverFile) {
+              const ext = this.pendingCoverFile.name.split('.').pop() || 'webp';
+              coverPath = `${this.user.id}/${this.editingSeriesId}/cover.${ext}`;
+              await this.supabase.storage.from('comic-media').upload(coverPath, this.pendingCoverFile, { upsert: true });
+            }
+            const patch = { title, format, reading_direction: meta.defaultDir, synopsis, genres, is_published: isPublished };
+            if (coverPath) patch.cover_path = coverPath;
+            const { error } = await this.supabase.from('series').update(patch).eq('id', this.editingSeriesId);
+            if (error) return this.showToast(error.message, 'error');
+          } else {
+            const { data: created, error } = await this.supabase.from('series').insert({
+              creator_id: this.user.id,
+              title,
+              slug,
+              synopsis,
+              format,
+              reading_direction: meta.defaultDir,
+              genres,
+              is_published: isPublished
+            }).select().single();
+            if (error) return this.showToast(error.message, 'error');
+
+            if (this.pendingCoverFile && created) {
+              const ext = this.pendingCoverFile.name.split('.').pop() || 'webp';
+              const coverPath = `${this.user.id}/${created.id}/cover.${ext}`;
+              await this.supabase.storage.from('comic-media').upload(coverPath, this.pendingCoverFile, { upsert: true });
+              await this.supabase.from('series').update({ cover_path: coverPath }).eq('id', created.id);
+            }
+          }
+          await this.fetchSupabaseCatalog();
+          this.closeModal();
+          this.renderMain();
+          this.showToast('Series saved to Supabase!');
+          return;
+        }
+
+        // Demo Mode Save
+        if (this.editingSeriesId) {
+          const s = this.seriesList.find(x => x.id === this.editingSeriesId);
+          if (s) {
+            s.title = title;
+            s.format = format;
+            s.reading_direction = meta.defaultDir;
+            s.synopsis = synopsis;
+            s.genres = genres;
+            s.is_published = isPublished;
+            s.cover_url = this.pendingCoverDataUrl || ArtGenerator.generateCover({ title, creator: this.user.display_name, format, accent: meta.color });
+          }
+          this.persistDemoState();
+          this.closeModal();
+          this.renderMain();
+          this.showToast('Series updated!');
+        } else {
+          const newId = 'ser-' + Date.now();
+          const coverUrl = this.pendingCoverDataUrl || ArtGenerator.generateCover({ title, creator: this.user.display_name, format, accent: meta.color });
+          const defaultChapId = newId + '-ch-1';
+          const starterPages = [1, 2, 3].map(n => ({
+            id: `${defaultChapId}-p-${n}`,
+            chapter_id: defaultChapId,
+            page_number: n,
+            image_url: ArtGenerator.generatePage({ seriesTitle: title, chapterNum: 1, pageNum: n, totalPages: 3, format, accent: meta.color })
+          }));
+          const newSeries = {
+            id: newId,
+            creator_id: this.user.id,
+            creator_name: this.user.display_name,
+            title,
+            slug,
+            synopsis: synopsis || 'A brand-new story added to Anasi’s Pot.',
+            format,
+            reading_direction: meta.defaultDir,
+            genres,
+            is_published: isPublished,
+            cover_url: coverUrl,
+            chapters: [{
+              id: defaultChapId,
+              series_id: newId,
+              chapter_number: 1,
+              title: 'Chapter 1: Beginning',
+              is_published: true,
+              published_at: new Date().toISOString(),
+              pages: starterPages
+            }]
+          };
+          this.seriesList.unshift(newSeries);
+          this.persistDemoState();
+          this.closeModal();
+          this.openSeriesDetail(newId);
+          this.showToast(`Published "${title}"!`);
+        }
+      },
+
+      async submitChapterForm(ev) {
+        ev.preventDefault();
+        const seriesId = document.getElementById('chSeriesId').value;
+        const chNum = Number(document.getElementById('chNumber').value || 1);
+        const chTitle = document.getElementById('chTitle').value.trim();
+        const s = this.seriesList.find(x => x.id === seriesId);
+        if (!s) return;
+        const meta = ArtGenerator.formatMeta(s.format);
+
+        if (this.mode === 'supabase') {
+          const { data: chap, error } = await this.supabase.from('chapters').insert({
+            series_id: seriesId,
+            chapter_number: chNum,
+            title: chTitle,
+            is_published: true
+          }).select().single();
+          if (error) return this.showToast(error.message, 'error');
+
+          const pageRows = [];
+          if (this.pendingPages.length) {
+            for (let i = 0; i < this.pendingPages.length; i++) {
+              const p = this.pendingPages[i];
+              const ext = p.name.split('.').pop() || 'webp';
+              const path = `${this.user.id}/${seriesId}/${chap.id}/${String(i + 1).padStart(3, '0')}.${ext}`;
+              await this.supabase.storage.from('comic-media').upload(path, p.file, { upsert: true });
+              pageRows.push({ chapter_id: chap.id, page_number: i + 1, image_path: path });
+            }
+          } else {
+            for (let i = 1; i <= 3; i++) {
+              pageRows.push({
+                chapter_id: chap.id,
+                page_number: i,
+                image_path: ArtGenerator.generatePage({ seriesTitle: s.title, chapterNum: chNum, pageNum: i, totalPages: 3, format: s.format, accent: meta.color })
+              });
+            }
+          }
+          await this.supabase.from('pages').insert(pageRows);
+          await this.fetchSupabaseCatalog();
+          this.closeModal();
+          this.openSeriesDetail(seriesId);
+          this.showToast(`Chapter ${chNum} uploaded!`);
+          return;
+        }
+
+        // Demo Mode Chapter Upload
+        const cid = `${seriesId}-ch-${Date.now()}`;
+        const pages = this.pendingPages.length
+          ? this.pendingPages.map((p, idx) => ({
+              id: `${cid}-p-${idx + 1}`,
+              chapter_id: cid,
+              page_number: idx + 1,
+              image_url: p.dataUrl
+            }))
+          : [1, 2, 3].map(n => ({
+              id: `${cid}-p-${n}`,
+              chapter_id: cid,
+              page_number: n,
+              image_url: ArtGenerator.generatePage({ seriesTitle: s.title, chapterNum: chNum, pageNum: n, totalPages: 3, format: s.format, accent: meta.color })
+            }));
+
+        s.chapters = s.chapters || [];
+        s.chapters.push({
+          id: cid,
+          series_id: seriesId,
+          chapter_number: chNum,
+          title: chTitle || `Chapter ${chNum}`,
+          is_published: true,
+          published_at: new Date().toISOString(),
+          pages
+        });
+        s.chapters.sort((a, b) => a.chapter_number - b.chapter_number);
+        this.persistDemoState();
+        this.closeModal();
+        this.openSeriesDetail(seriesId);
+        this.showToast(`Chapter ${chNum} published!`);
+      },
+
+      async deleteSeries(seriesId) {
+        if (!confirm('Delete this series and all its chapters?')) return;
+        if (this.mode === 'supabase') {
+          await this.supabase.from('series').delete().eq('id', seriesId);
+          await this.fetchSupabaseCatalog();
+        } else {
+          this.seriesList = this.seriesList.filter(s => s.id !== seriesId);
+          this.persistDemoState();
+        }
+        this.showHome();
+        this.showToast('Series deleted');
+      },
+
+      // =======================================================================
+      // SUPABASE CONNECTION & PRODUCTION SQL WIZARD MODAL
+      // =======================================================================
+      openSupabaseModal() {
+        const savedUrl = localStorage.getItem(STORAGE_KEYS.SUPA_URL) || '';
+        const savedKey = localStorage.getItem(STORAGE_KEYS.SUPA_KEY) || '';
+        this.showModal(`
+          <div class="w-full max-w-2xl rounded-2xl bg-[#1F130C] border-2 border-amber-700/70 shadow-2xl overflow-hidden my-6">
+            ${ArtGenerator.friezeBannerSVG()}
+            <div class="p-6 space-y-4 max-h-[84vh] overflow-y-auto text-xs">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Backend Configuration</span>
+                  <h2 class="font-carved text-2xl font-bold text-[#F2C97D]">Supabase Cloud & Local Demo Mode</h2>
+                </div>
+                <button onclick="app.closeModal()" class="text-stone-400 hover:text-white text-lg">✕</button>
+              </div>
+
+              <p class="text-[#C7AD8F] leading-relaxed">
+                <strong>Anasi's Pot</strong> runs out-of-the-box in <strong>Local Demo Mode</strong> (storing uploads in browser memory/localStorage).
+                To connect a live PostgreSQL + Storage backend, run <code>supabase/schema.sql</code> in your Supabase SQL Editor, then paste your Project URL and Publishable Anon Key below.
+              </p>
+
+              <div class="space-y-3 p-4 rounded-xl bg-black/35 border border-amber-900/50">
+                <div>
+                  <label class="block font-bold text-amber-200 mb-1">Supabase Project URL</label>
+                  <input id="supaUrlInput" value="${ArtGenerator.escapeXml(savedUrl)}" placeholder="https://your-project.supabase.co"
+                         class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                </div>
+                <div>
+                  <label class="block font-bold text-amber-200 mb-1">Supabase Anon / Publishable Key (Never use service_role in browser)</label>
+                  <input id="supaKeyInput" value="${ArtGenerator.escapeXml(savedKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                         class="w-full bg-[#140C07] border border-amber-900/60 rounded-xl px-3 py-2 text-sm text-[#FBF3E4]"/>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button onclick="app.handleSaveSupabase()" class="px-5 py-2.5 rounded-xl font-extrabold bg-[#2E7D47] text-white">Save & Connect</button>
+                  ${this.mode === 'supabase' ? `<button onclick="app.disconnectToDemo()" class="px-4 py-2.5 rounded-xl font-bold bg-rose-900 text-white">Switch Back to Demo Mode</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+      },
+
+      async handleSaveSupabase() {
+        const url = document.getElementById('supaUrlInput').value.trim();
+        const key = document.getElementById('supaKeyInput').value.trim();
+        if (!url || !key) return this.showToast('Enter both Project URL and Anon Key', 'error');
+        const ok = await this.connectSupabase(url, key, false);
+        if (ok) this.closeModal();
+      },
+
+      // =======================================================================
+      // MODAL, TOAST & GLOBAL KEYBOARD UTILITIES
+      // =======================================================================
+      showModal(innerHTML) {
+        const root = document.getElementById('modalRoot');
+        root.innerHTML = innerHTML;
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+      },
+
+      closeModal() {
+        const root = document.getElementById('modalRoot');
+        root.innerHTML = '';
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+      },
+
+      showToast(message, type = 'success') {
+        const wrap = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `px-4 py-2.5 rounded-xl shadow-2xl border text-xs font-extrabold transition pointer-events-auto ${
+          type === 'error'
+            ? 'bg-rose-950 border-rose-500 text-rose-100'
+            : 'bg-[#1F130C] border-[#F2C97D] text-[#F2C97D]'
+        }`;
+        el.textContent = message;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      },
+
+      bindGlobalEvents() {
+        document.addEventListener('click', () => {
+          if (this.profileMenuOpen) {
+            this.profileMenuOpen = false;
+            this.updateNavbar();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target?.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          const modalOpen = !document.getElementById('modalRoot').classList.contains('hidden');
+          if (e.key === 'Escape') {
+            if (modalOpen) return this.closeModal();
+            if (this.reader.open) {
+              if (this.reader.commentsDrawerOpen) return this.toggleReaderCommentsDrawer();
+              return this.closeReader();
+            }
+          }
+
+          if (this.reader.open && !modalOpen) {
+            if (this.reader.direction === 'rtl') {
+              if (e.key === 'ArrowLeft') { e.preventDefault(); this.readerStep(1); }
+              if (e.key === 'ArrowRight') { e.preventDefault(); this.readerStep(-1); }
+            } else if (this.reader.direction === 'ltr') {
+              if (e.key === 'ArrowRight') { e.preventDefault(); this.readerStep(1); }
+              if (e.key === 'ArrowLeft') { e.preventDefault(); this.readerStep(-1); }
+            } else if (this.reader.direction === 'vertical') {
+              const track = document.getElementById('readerTrack');
+              if (track && (e.key === 'ArrowDown' || e.key === ' ')) {
+                e.preventDefault();
+                track.scrollBy({ top: 420, behavior: 'smooth' });
+              }
+              if (track && e.key === 'ArrowUp') {
+                e.preventDefault();
+                track.scrollBy({ top: -420, behavior: 'smooth' });
+              }
+            }
+          }
+        });
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
